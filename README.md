@@ -50,6 +50,25 @@ npm run lan         # (las veces siguientes, sin recompilar)
 
 Abrí en el celular la dirección que muestra (por ejemplo `https://192.168.51.55:3443`) y aceptá el aviso de certificado (Avanzado → Continuar). Si no abre, permití Node.js en el Firewall de Windows para redes privadas.
 
+## Despliegue en CD Cloud (cd.com.py)
+
+1. **Crear la aplicación** en *Sitios y aplicaciones → Crear aplicación*, tipo **Node.js 22 (Debian) · vinext / wrangler / Next** (no "Static": AulaLive es una app de servidor). Si el dominio ya está usado por otra aplicación, primero eliminá esa.
+2. **Variables de entorno** (pestaña *Variables de entorno*):
+
+   | Variable | Valor |
+   |---|---|
+   | `DATABASE_URL` | `postgresql://USUARIO:CLAVE@HOST:5432/BASE?schema=public` con los datos de la base PostgreSQL del panel |
+   | `AUTH_SECRET` | secreto nuevo de 64 caracteres |
+   | `PAYMENT_WEBHOOK_SECRET` | otro secreto nuevo |
+   | `APP_URL` | `https://aulalive.cd.com.py` |
+   | `CLASSROOM_ANY_TIME` | `false` |
+   | `PAYMENTS_SANDBOX` | `true` solo para la demo; `false` con la pasarela real |
+   | `UPLOAD_DIR` | `storage/uploads` (la plataforma conserva `storage` entre despliegues) |
+
+   Secretos: `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`.
+3. **Despliegue Git**: repositorio `https://github.com/diclar747/aulalive`, rama `main` → *Guardar y desplegar*. La plataforma ejecuta `npm install`, `npm run build` (genera Prisma y compila) y `npm start` (aplica las migraciones y arranca en el puerto `PORT`).
+4. **Datos de prueba** (opcional, borra todo): en la *Consola* del sitio, `npm run db:seed`. Sin datos de prueba, registrá una cuenta y hacela Super Admin desde *Adminer*: `UPDATE "User" SET role='SUPER_ADMIN' WHERE email='tu@correo';`.
+
 ## Despliegue en servidor (Linux)
 
 Requisitos: Ubuntu/Debian con Node.js 20+, PostgreSQL 14+, Nginx y un dominio apuntando al servidor. **HTTPS es obligatorio**: sin él, el navegador no permite cámara, micrófono ni compartir pantalla.

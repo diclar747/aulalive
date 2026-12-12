@@ -4,8 +4,8 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
+    "build": "prisma generate && next build",
+    "start": "prisma migrate deploy && next start",
     "lint": "eslint",
     "db:migrate": "prisma migrate deploy",
     "db:seed": "tsx prisma/seed.ts",
@@ -13,7 +13,8 @@
     "typecheck": "tsc --noEmit",
     "demo:clase": "tsx prisma/demo-clase.ts",
     "lan": "node scripts/lan-https.mjs",
-    "lan:build": "node scripts/lan-https.mjs --build"
+    "lan:build": "node scripts/lan-https.mjs --build",
+    "start:only": "next start"
   },
   "dependencies": {
     "@node-rs/argon2": "^2.2.2",
@@ -46,5 +47,8 @@
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
+  },
+  "engines": {
+    "node": ">=20.9"
   }
 }
