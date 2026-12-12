@@ -1,0 +1,169 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { BadgeCheck, Briefcase, GraduationCap, Heart, Languages, MapPin, Users, Clock } from "lucide-react";
+import { db } from "@/lib/db";
+import { ADMIN_ROLES, getUser } from "@/lib/auth";
+import { getAvailableSlots } from "@/lib/bookings";
+import { fmtDate, fmtDateTime, gs } from "@/lib/format";
+import { Avatar, Stars, SubjectIcon } from "@/components/ui";
+import { BookingWidget } from "@/components/booking-widget";
+import { toggleFavorite } from "@/app/actions/booking";
+
+async function load(slug: string) {
+  return db.teacherProfile.findUnique({
+    where: { slug },
+    include: {
+      user: true,
+      services: { where: { active: true }, include: { subject: true }, orderBy: { price: "asc" } },
+      reviews: { include: { student: true }, orderBy: { createdAt: "desc" }, take: 8 },
+    },
+  });
+}
+
+export async function generateMetadata(props: PageProps<"/profesor/[slug]">): Promise<Metadata> {
+  const t = await load((await props.params).slug);
+  return { title: t ? `${t.user.name} — ${t.headline}` : "Profesor" };
+}
+
+export default async function TeacherProfilePage(props: PageProps<"/profesor/[slug]">) {
+  const { slug } = await props.params;
+  const t = await load(slug);
+  if (!t) notFound();
+  const user = await getUser();
+  const preview = !!user && (ADMIN_ROLES.includes(user.role) || user.id === t.userId);
+  if ((t.status !== "APPROVED" || t.user.status !== "ACTIVE" || t.user.role !== "TEACHER") && !preview) notFound();
+  const individual = t.services.filter((s) => s.modality === "INDIVIDUAL");
+  const withSlots = await Promise.all(
+    individual.map(async (s) => ({
+      id: s.id, title: s.title, durationMin: s.durationMin, price: s.price, level: s.level,
+      slots: (await getAvailableSlots(t.id, s.durationMin, 14)).map((x) => x.startAt),
+    })),
+  );
+  const groups = await db.booking.findMany({
+    where: { teacherId: t.id, modality: "GROUP", status: "CONFIRMED", startAt: { gt: new Date() } },
+    include: { attendees: { where: { status: "PAID" } } },
+    orderBy: { startAt: "asc" },
+    take: 4,
+  });
+  const fav = user?.role === "STUDENT" ? await db.favorite.findUnique({ where: { userId_teacherId: { userId: user.id, teacherId: t.id } } }) : null;
+  const subjects = [...new Map(t.services.map((s) => [s.subject.id, s.subject])).values()];
+
+  return (
+    <div className="bg-surface">
+      {t.status !== "APPROVED" && <p className="bg-amber-100 px-4 py-2 text-center text-sm font-medium text-amber-800">Vista previa: este perfil todavía no es público (estado: {t.status}).</p>}
+      <div className="bg-gradient-to-br from-navy-900 via-brand-900 to-brand-700 text-white">
+        <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-10 sm:px-6 md:flex-row md:items-center">
+          <Avatar name={t.user.name} src={t.user.avatarUrl} size={112} className="ring-4 ring-white/20" />
+          <div className="flex-1">
+            <h1 className="flex items-center gap-2 text-3xl font-bold">{t.user.name} <BadgeCheck className="h-6 w-6 text-sky-300" /></h1>
+            <p className="mt-1 text-brand-100">{t.headline}</p>
+            <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-white/85">
+              <span className="flex items-center gap-1.5"><Stars value={t.ratingAvg} /> <b>{t.ratingAvg.toFixed(1)}</b> ({t.ratingCount} reseñas)</span>
+              <span className="flex items-center gap-1.5"><MapPin className="h-4 w-4" /> {t.city}</span>
+              <span className="flex items-center gap-1.5"><Languages className="h-4 w-4" /> {t.languages}</span>
+              <span className="flex items-center gap-1.5"><Briefcase className="h-4 w-4" /> {t.experienceYears} años de experiencia</span>
+            </div>
+          </div>
+          {user?.role === "STUDENT" && (
+            <form action={toggleFavorite}>
+              <input type="hidden" name="teacherId" value={t.id} />
+              <input type="hidden" name="back" value={`/profesor/${slug}`} />
+              <button className="btn bg-white/10 text-white hover:bg-white/20">
+                <Heart className={`h-4 w-4 ${fav ? "fill-rose-400 text-rose-400" : ""}`} /> {fav ? "En favoritos" : "Guardar"}
+              </button>
+            </form>
+          )}
+        </div>
+      </div>
+
+      <div className="mx-auto grid max-w-7xl gap-6 px-4 py-8 sm:px-6 lg:grid-cols-[1fr_400px]">
+        <div className="space-y-6">
+          <section className="card p-6">
+            <h2 className="text-lg font-bold text-navy-900">Sobre mí</h2>
+            <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-slate-600">{t.bio}</p>
+            <div className="mt-5 grid gap-4 sm:grid-cols-2">
+              <div className="flex gap-3 rounded-xl bg-slate-50 p-3">
+                <GraduationCap className="h-5 w-5 shrink-0 text-brand-600" />
+                <div><p className="text-xs font-semibold text-slate-500">Formación</p><p className="text-sm text-navy-900">{t.education}</p></div>
+              </div>
+              <div className="flex gap-3 rounded-xl bg-slate-50 p-3">
+                <Users className="h-5 w-5 shrink-0 text-brand-600" />
+                <div><p className="text-xs font-semibold text-slate-500">Niveles</p><p className="text-sm text-navy-900">{t.levels}</p></div>
+              </div>
+            </div>
+            <div className="mt-4 flex flex-wrap gap-2">
+              {subjects.map((s) => (
+                <span key={s.id} className="badge bg-brand-50 px-3 py-1 text-brand-700"><SubjectIcon icon={s.icon} className="h-3.5 w-3.5" /> {s.name}</span>
+              ))}
+            </div>
+          </section>
+
+          <section className="card p-6">
+            <h2 className="text-lg font-bold text-navy-900">Clases y tarifas</h2>
+            <div className="mt-4 divide-y divide-slate-100">
+              {t.services.map((s) => (
+                <div key={s.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+                  <div>
+                    <p className="font-semibold text-navy-900">{s.title}</p>
+                    <p className="text-xs text-slate-500">
+                      {s.subject.name} · {s.level} · {s.durationMin} min · {s.modality === "GROUP" ? `Grupal (máx. ${s.maxSeats})` : "Individual"} · {s.language}
+                    </p>
+                    {s.description && <p className="mt-1 max-w-xl text-sm text-slate-600">{s.description}</p>}
+                  </div>
+                  <p className="text-lg font-bold text-brand-700">
+                    {gs(s.price)}<span className="text-xs font-medium text-slate-400"> {s.priceUnit === "PER_PARTICIPANT" ? "/participante" : s.priceUnit === "PER_HOUR" ? "/hora" : "/clase"}</span>
+                  </p>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          {groups.length > 0 && (
+            <section className="card p-6">
+              <h2 className="text-lg font-bold text-navy-900">Próximas clases grupales</h2>
+              <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                {groups.map((g) => (
+                  <Link key={g.id} href="/clases-grupales" className="rounded-xl border border-slate-200 p-4 hover:border-brand-400">
+                    <p className="font-semibold text-navy-900">{g.title}</p>
+                    <p className="mt-1 flex items-center gap-1 text-xs text-slate-500"><Clock className="h-3 w-3" /> {fmtDateTime(g.startAt)}</p>
+                    <p className="mt-2 text-sm"><b className="text-brand-700">{gs(g.price)}</b> · {g.maxSeats - g.attendees.length} cupos libres</p>
+                  </Link>
+                ))}
+              </div>
+            </section>
+          )}
+
+          <section className="card p-6">
+            <h2 className="text-lg font-bold text-navy-900">Reseñas de alumnos</h2>
+            {t.reviews.length === 0 && <p className="mt-2 text-sm text-slate-500">Todavía no hay reseñas.</p>}
+            <div className="mt-4 space-y-4">
+              {t.reviews.map((r) => (
+                <div key={r.id} className="flex gap-3">
+                  <Avatar name={r.student.name} src={r.student.avatarUrl} size={36} />
+                  <div>
+                    <p className="text-sm font-semibold text-navy-900">{r.student.name} <span className="ml-2 font-normal text-slate-400">{fmtDate(r.createdAt)}</span></p>
+                    <Stars value={r.rating} />
+                    <p className="mt-1 text-sm text-slate-600">{r.comment}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        </div>
+
+        <aside className="lg:sticky lg:top-20 lg:h-fit">
+          <div className="card p-6">
+            <h2 className="text-lg font-bold text-navy-900">Reservá tu clase</h2>
+            <p className="mb-4 text-xs text-slate-500">Clase en vivo en el aula virtual de AulaLive</p>
+            {user && user.role !== "STUDENT" ? (
+              <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-700">Ingresá con una cuenta de alumno para reservar.</p>
+            ) : (
+              <BookingWidget services={withSlots} back={`/profesor/${slug}`} />
+            )}
+          </div>
+        </aside>
+      </div>
+    </div>
+  );
+}
