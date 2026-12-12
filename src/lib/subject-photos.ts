@@ -10,7 +10,11 @@ import historia from "@/assets/photos/subjects/historia.jpg";
 import general from "@/assets/photos/subjects/general.jpg";
 
 /** Foto de portada por materia (slug). Las materias nuevas usan la foto general. */
-const PHOTOS: Record<string, StaticImageData> = { matematicas, fisica, quimica, idiomas, programacion, musica, biologia, historia };
+const PHOTOS: Record<string, StaticImageData> = {
+  matematicas, fisica, quimica, programacion, musica, biologia, historia,
+  idiomas, ingles: idiomas, portugues: idiomas, aleman: idiomas, frances: idiomas, guarani: idiomas, italiano: idiomas,
+  estadistica: matematicas, contabilidad: matematicas, informatica: programacion,
+};
 
 export function subjectPhoto(slug: string): StaticImageData {
   return PHOTOS[slug] ?? general;

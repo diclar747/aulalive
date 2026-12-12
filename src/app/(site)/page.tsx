@@ -24,7 +24,7 @@ import { subjectPhoto } from "@/lib/subject-photos";
 export const dynamic = "force-dynamic";
 
 const POPULAR = [
-  ["Matemáticas", "matematicas"], ["Inglés", "idiomas"], ["Física", "fisica"], ["Programación", "programacion"], ["Guitarra", "musica"],
+  ["Matemáticas", "matematicas"], ["Inglés", "ingles"], ["Física", "fisica"], ["Programación", "programacion"], ["Guitarra", "musica"],
 ];
 
 const STEPS = [

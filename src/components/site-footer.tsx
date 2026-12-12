@@ -1,3 +1,4 @@
+import { WHATSAPP_DISPLAY, whatsappLink } from "./whatsapp-button";
 import Link from "next/link";
 import { Logo } from "./ui";
 
@@ -49,6 +50,7 @@ export function SiteFooter() {
             <Social label="TikTok" d="M16.6 5.8A4.5 4.5 0 0 1 15.5 3h-3.3v12.6a2.6 2.6 0 1 1-1.8-2.5V9.7a6 6 0 1 0 5.1 5.9V9.3a7.7 7.7 0 0 0 4.5 1.4V7.4a4.5 4.5 0 0 1-3.4-1.6Z" />
           </div>
           <p className="mt-5 text-sm text-brand-200">soporte@aulalive.com.py</p>
+          <a href={whatsappLink()} target="_blank" rel="noopener noreferrer" className="mt-1 inline-block text-sm text-brand-200 hover:text-white">WhatsApp {WHATSAPP_DISPLAY}</a>
         </div>
       </div>
       <div className="border-t border-white/10">

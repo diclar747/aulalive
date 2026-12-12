@@ -6,11 +6,13 @@ import { ROLE_LABEL, type SessionUser } from "@/lib/auth";
 import { logoutAction } from "@/app/actions/auth";
 import { Avatar, Logo } from "./ui";
 import { PanelNav, type NavItem } from "./panel-nav";
+import { WhatsAppButton } from "./whatsapp-button";
 
 export async function PanelShell({ user, nav, children }: { user: SessionUser; nav: NavItem[]; children: ReactNode }) {
   const unread = await db.notification.count({ where: { userId: user.id, readAt: null } });
   return (
     <div className="flex min-h-screen bg-surface">
+      <WhatsAppButton />
       <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col bg-navy-900 px-4 py-5 lg:flex">
         <Logo dark className="px-2" />
         <div className="mt-7 flex flex-col items-center text-center">

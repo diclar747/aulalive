@@ -48,11 +48,26 @@ async function main() {
     { slug: "matematicas", name: "Matemáticas", category: "Ciencias exactas", icon: "calculator", color: "#5b35f2", description: "Álgebra, cálculo, geometría, estadística y preparación para exámenes de ingreso." },
     { slug: "fisica", name: "Física", category: "Ciencias exactas", icon: "atom", color: "#2f6bff", description: "Mecánica, electricidad, ondas y física universitaria." },
     { slug: "quimica", name: "Química", category: "Ciencias naturales", icon: "flask", color: "#16a34a", description: "Química general, orgánica, estequiometría y laboratorio." },
-    { slug: "idiomas", name: "Idiomas", category: "Idiomas", icon: "globe", color: "#e11d48", description: "Inglés, portugués, guaraní, alemán y preparación de certificaciones." },
+    { slug: "ingles", name: "Inglés", category: "Idiomas", icon: "globe", color: "#e11d48", description: "Conversación, gramática y preparación de certificaciones (Cambridge, IELTS, TOEFL)." },
+    { slug: "portugues", name: "Portugués", category: "Idiomas", icon: "globe", color: "#16a34a", description: "Portugués de Brasil para viajes, estudios y negocios. Preparación Celpe-Bras." },
+    { slug: "aleman", name: "Alemán", category: "Idiomas", icon: "globe", color: "#334155", description: "Alemán desde cero hasta niveles avanzados. Preparación Goethe." },
+    { slug: "frances", name: "Francés", category: "Idiomas", icon: "globe", color: "#2563eb", description: "Francés general, conversación y preparación DELF/DALF." },
+    { slug: "guarani", name: "Guaraní", category: "Idiomas", icon: "globe", color: "#dc2626", description: "Guaraní oral y escrito, cultura y gramática." },
+    { slug: "italiano", name: "Italiano", category: "Idiomas", icon: "globe", color: "#059669", description: "Italiano para principiantes, conversación y ciudadanía." },
     { slug: "programacion", name: "Programación", category: "Tecnología", icon: "code", color: "#0f172a", description: "Python, JavaScript, desarrollo web, bases de datos y algoritmos." },
     { slug: "musica", name: "Música", category: "Arte", icon: "music", color: "#f59e0b", description: "Guitarra, piano, teoría musical y arpa paraguaya." },
     { slug: "biologia", name: "Biología", category: "Ciencias naturales", icon: "dna", color: "#0d9488", description: "Biología celular, genética y anatomía." },
     { slug: "historia", name: "Historia", category: "Humanidades", icon: "landmark", color: "#9333ea", description: "Historia del Paraguay, universal y ciencias sociales." },
+    { slug: "lengua", name: "Lengua y Literatura", category: "Humanidades", icon: "pen", color: "#c026d3", description: "Comprensión lectora, redacción, ortografía y literatura." },
+    { slug: "geografia", name: "Geografía", category: "Humanidades", icon: "landmark", color: "#0891b2", description: "Geografía del Paraguay y del mundo." },
+    { slug: "filosofia", name: "Filosofía", category: "Humanidades", icon: "book", color: "#7c3aed", description: "Filosofía, ética y lógica para colegio y universidad." },
+    { slug: "estadistica", name: "Estadística", category: "Ciencias exactas", icon: "sigma", color: "#4f46e5", description: "Estadística descriptiva, probabilidad e inferencia." },
+    { slug: "contabilidad", name: "Contabilidad", category: "Economía y negocios", icon: "calculator", color: "#0f766e", description: "Contabilidad general, costos y tributación paraguaya." },
+    { slug: "economia", name: "Economía", category: "Economía y negocios", icon: "landmark", color: "#b45309", description: "Micro y macroeconomía, finanzas personales." },
+    { slug: "informatica", name: "Informática", category: "Tecnología", icon: "code", color: "#1d4ed8", description: "Computación básica, Word, Excel y herramientas digitales." },
+    { slug: "arte", name: "Dibujo y Arte", category: "Arte", icon: "palette", color: "#db2777", description: "Dibujo, pintura e ilustración digital." },
+    { slug: "apoyo-escolar", name: "Apoyo escolar", category: "Apoyo escolar", icon: "book", color: "#ea580c", description: "Acompañamiento en tareas y materias de primaria y secundaria." },
+    { slug: "ingreso", name: "Ingreso universitario", category: "Apoyo escolar", icon: "pen", color: "#0369a1", description: "Preparación para exámenes de ingreso a universidades." },
   ];
   const subjects: Record<string, string> = {};
   for (const [i, s] of subjectsData.entries()) {
@@ -99,9 +114,9 @@ async function main() {
     { name: "Laura Torres", email: "laura@demo.com.py", headline: "Bioquímica · Química general y orgánica", city: "Fernando de la Mora", years: 7, subject: "quimica", featured: true,
       bio: "Bioquímica apasionada por enseñar. Química orgánica sin memorizar: entendiendo los mecanismos.", education: "Bioquímica — UNA", levels: "Secundaria, Universidad",
       services: [{ title: "Química general", subject: "quimica", level: "Secundaria", price: 120000, dur: 60 }, { title: "Química orgánica", subject: "quimica", level: "Universidad", price: 160000, dur: 60 }] },
-    { name: "Emily Duarte", email: "emily@demo.com.py", headline: "Profesora de Inglés · Certificación Cambridge C2", city: "Encarnación", years: 8, subject: "idiomas", featured: true,
+    { name: "Emily Duarte", email: "emily@demo.com.py", headline: "Profesora de Inglés · Certificación Cambridge C2", city: "Encarnación", years: 8, subject: "ingles", featured: true,
       bio: "Inglés conversacional y preparación para exámenes internacionales (FCE, CAE, IELTS). Clases 100% dinámicas.", education: "Traductorado Público — UNI · CPE C2", levels: "Todos los niveles",
-      services: [{ title: "Inglés conversacional", subject: "idiomas", level: "Todos los niveles", price: 100000, dur: 60 }, { title: "Preparación IELTS", subject: "idiomas", level: "Avanzado", price: 150000, dur: 60 }] },
+      services: [{ title: "Inglés conversacional", subject: "ingles", level: "Todos los niveles", price: 100000, dur: 60 }, { title: "Preparación IELTS", subject: "ingles", level: "Avanzado", price: 150000, dur: 60 }] },
     { name: "Rodrigo Villalba", email: "rodrigo@demo.com.py", headline: "Desarrollador Full Stack · Python y JavaScript", city: "Ciudad del Este", years: 5, subject: "programacion", featured: true,
       bio: "Desarrollador senior. Aprendé a programar construyendo proyectos reales: web, APIs y automatizaciones.", education: "Ing. Informática — UNE", levels: "Principiante, Intermedio, Avanzado",
       services: [{ title: "Python desde cero", subject: "programacion", level: "Principiante", price: 130000, dur: 60 }, { title: "Desarrollo web con React", subject: "programacion", level: "Intermedio", price: 160000, dur: 90 }] },
@@ -120,7 +135,7 @@ async function main() {
     const profile = await db.teacherProfile.create({
       data: {
         userId: u.id, slug, headline: t.headline, bio: t.bio, city: t.city, education: t.education, levels: t.levels,
-        experienceYears: t.years, languages: t.subject === "idiomas" ? "Español, Inglés" : "Español, Guaraní",
+        experienceYears: t.years, languages: t.subject === "ingles" ? "Español, Inglés" : "Español, Guaraní",
         status: t.pending ? "SUBMITTED" : "APPROVED", featured: t.featured, minNoticeHours: 2,
         availability: {
           create: t.pending ? [] : [1, 2, 3, 4, 5].flatMap((wd) => [
@@ -137,7 +152,7 @@ async function main() {
     for (const s of t.services) {
       const svc = await db.teacherService.create({
         data: { teacherId: profile.id, subjectId: subjects[s.subject], title: s.title, level: s.level, price: s.price, durationMin: s.dur,
-          language: t.subject === "idiomas" ? "Inglés / Español" : "Español",
+          language: t.subject === "ingles" ? "Inglés / Español" : "Español",
           description: `Clase individual en vivo de ${s.title.toLowerCase()} con pizarra digital, ejercicios guiados y material de apoyo.` },
       });
       serviceIds.push(svc.id);
@@ -151,7 +166,7 @@ async function main() {
     data: { teacherId: carlos.id, subjectId: subjects.matematicas, title: "Taller grupal: Ingreso a Ingeniería", modality: "GROUP", priceUnit: "PER_PARTICIPANT", price: 60000, durationMin: 90, maxSeats: 8, minSeats: 3, level: "Ingreso universitario", description: "Resolución de exámenes de ingreso anteriores en grupo reducido." },
   });
   const englishGroup = await db.teacherService.create({
-    data: { teacherId: teachers[4].id, subjectId: subjects.idiomas, title: "Club de conversación en inglés", modality: "GROUP", priceUnit: "PER_PARTICIPANT", price: 45000, durationMin: 60, maxSeats: 6, minSeats: 2, level: "Intermedio", language: "Inglés", description: "Practicá speaking con otros alumnos sobre temas actuales." },
+    data: { teacherId: teachers[4].id, subjectId: subjects.ingles, title: "Club de conversación en inglés", modality: "GROUP", priceUnit: "PER_PARTICIPANT", price: 45000, durationMin: 60, maxSeats: 6, minSeats: 2, level: "Intermedio", language: "Inglés", description: "Practicá speaking con otros alumnos sobre temas actuales." },
   });
 
   const settings = { commissionPct: 20 };
