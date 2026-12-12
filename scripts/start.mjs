@@ -6,7 +6,7 @@
 // direcciones habituales del servidor visto desde el contenedor y se usa la
 // primera que acepte conexiones. Nunca se imprime la contraseña.
 import { spawn } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { connect } from "node:net";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -98,9 +98,42 @@ function run(args) {
   });
 }
 
+// Carga opcional de datos de demostración (SEED_DEMO=true). El seed borra todo
+// antes de cargar, así que solo corre si la base no tiene usuarios ni materias.
+async function seedDemoIfEmpty() {
+  if (process.env.SEED_DEMO !== "true") return;
+  const { default: prismaPkg } = await import("@prisma/client");
+  const db = new prismaPkg.PrismaClient();
+  let users;
+  let subjects;
+  try {
+    [users, subjects] = await Promise.all([db.user.count(), db.subject.count()]);
+  } finally {
+    await db.$disconnect();
+  }
+  if (users > 0 || subjects > 0) {
+    console.log(`[arranque] SEED_DEMO: la base ya tiene datos (${users} usuarios, ${subjects} materias); no se carga nada. Podés quitar la variable.`);
+    return;
+  }
+  const tsx = join(root, "node_modules/tsx/dist/cli.mjs");
+  if (!existsSync(tsx)) {
+    console.error("[arranque] SEED_DEMO: falta tsx en node_modules; no se pudieron cargar los datos.");
+    return;
+  }
+  console.log("[arranque] SEED_DEMO: base vacía, cargando datos de demostración…");
+  const code = await run([tsx, join(root, "prisma/seed.ts")]);
+  console.log(code === 0 ? "[arranque] SEED_DEMO: datos cargados. Quitá la variable SEED_DEMO." : `[arranque] SEED_DEMO: el seed terminó con error (${code}).`);
+}
+
 await resolveDatabaseUrl();
 
 const migrated = await run([join(root, "node_modules/prisma/build/index.js"), "migrate", "deploy"]);
 if (migrated !== 0) process.exit(migrated);
+
+try {
+  await seedDemoIfEmpty();
+} catch (e) {
+  console.error("[arranque] SEED_DEMO: no se pudo revisar la base:", e?.message ?? e);
+}
 
 process.exit(await run([join(root, "node_modules/next/dist/bin/next"), "start", ...process.argv.slice(2)]));
