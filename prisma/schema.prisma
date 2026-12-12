@@ -100,6 +100,8 @@ model TeacherProfile {
   updatedAt       DateTime      @updatedAt
 
   services     TeacherService[]
+  /// Materias que el profesor declara enseñar (se eligen al registrarse y en el perfil)
+  subjects     Subject[]               @relation("TeacherSubjects")
   availability Availability[]
   exceptions   AvailabilityException[]
   bookings     Booking[]
@@ -136,6 +138,7 @@ model Subject {
   active      Boolean @default(true)
 
   services TeacherService[]
+  teachers TeacherProfile[] @relation("TeacherSubjects")
 }
 
 enum Modality {
@@ -429,7 +432,7 @@ model ClassroomParticipant {
   camOn      Boolean   @default(false)
   canDraw    Boolean   @default(true)
   typingAt   DateTime?
-  boardPage  Int      @default(0)
+  boardPage  Int       @default(0)
 
   @@id([bookingId, userId])
 }

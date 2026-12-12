@@ -23,7 +23,7 @@ export default async function SubjectsPage() {
           <p className="mt-3 max-w-xl text-lg text-brand-100">Elegí una disciplina y encontrá profesores verificados con horarios disponibles esta semana.</p>
         </div>
       </div>
-      <div className="mx-auto grid max-w-7xl gap-5 px-4 py-10 sm:grid-cols-2 sm:px-6 lg:grid-cols-4">
+      <div className="mx-auto grid grid-cols-1 max-w-7xl gap-5 px-4 py-10 sm:grid-cols-2 sm:px-6 lg:grid-cols-4">
         {subjects.map((s) => {
           const teachers = new Set(s.services.map((x) => x.teacherId)).size;
           const min = s.services.length ? Math.min(...s.services.map((x) => x.price)) : null;

@@ -31,6 +31,7 @@ const include = {
   user: { select: { name: true, avatarUrl: true, email: true, phone: true, status: true, createdAt: true } },
   bankAccount: { select: { bank: true, verifiedAt: true } },
   services: { where: { active: true }, select: { id: true, title: true, subject: { select: { name: true } } }, take: 6 },
+  subjects: { select: { id: true, name: true }, orderBy: { name: "asc" } },
   _count: { select: { services: true, bookings: true } },
 } satisfies Prisma.TeacherProfileInclude;
 
@@ -129,7 +130,7 @@ function PendingCard({ t, manage }: { t: Teacher; manage: boolean }) {
         </div>
       </div>
 
-      <div className="mt-4 grid gap-4 md:grid-cols-2">
+      <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
         <div className="space-y-3 text-sm">
           <div>
             <p className="label">Biografía</p>
@@ -152,6 +153,16 @@ function PendingCard({ t, manage }: { t: Teacher; manage: boolean }) {
               <p className="label">Niveles</p>
               <p className="text-slate-700">{t.levels || "—"}</p>
             </div>
+          </div>
+          <div className="mt-3">
+            <p className="label">Materias que enseña</p>
+            {t.subjects.length === 0 ? (
+              <p className="text-sm text-slate-400">Sin materias elegidas</p>
+            ) : (
+              <div className="flex flex-wrap gap-1.5">
+                {t.subjects.map((x) => <span key={x.id} className="badge bg-brand-50 text-brand-700">{x.name}</span>)}
+              </div>
+            )}
           </div>
         </div>
         <div className="space-y-3 text-sm">
@@ -240,7 +251,7 @@ export default async function TeachersAdminPage({ searchParams }: { searchParams
           <h2 className="mb-3 flex items-center gap-2 text-base font-bold text-navy-900">
             <BadgeCheck className="h-5 w-5 text-brand-600" /> Pendientes de revisión ({pending.length})
           </h2>
-          <div className="grid gap-4 xl:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
             {pending.map((t) => <PendingCard key={t.id} t={t} manage={manage} />)}
           </div>
         </section>

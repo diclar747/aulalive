@@ -5,14 +5,16 @@ import { db } from "@/lib/db";
 import { ROLE_LABEL, type SessionUser } from "@/lib/auth";
 import { logoutAction } from "@/app/actions/auth";
 import { Avatar, Logo } from "./ui";
-import { PanelNav, type NavItem } from "./panel-nav";
+import { MobileTabBar, PanelNav, type NavItem } from "./panel-nav";
 import { WhatsAppButton } from "./whatsapp-button";
+import { InstallPrompt } from "./install-prompt";
 
 export async function PanelShell({ user, nav, children }: { user: SessionUser; nav: NavItem[]; children: ReactNode }) {
   const unread = await db.notification.count({ where: { userId: user.id, readAt: null } });
   return (
     <div className="flex min-h-screen bg-surface">
-      <WhatsAppButton />
+      <WhatsAppButton raised />
+      <InstallPrompt raised />
       <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col bg-navy-900 px-4 py-5 lg:flex">
         <Logo dark className="px-2" />
         <div className="mt-7 flex flex-col items-center text-center">
@@ -50,23 +52,9 @@ export async function PanelShell({ user, nav, children }: { user: SessionUser; n
             </form>
           </div>
         </header>
-        <div className="border-b border-slate-200 bg-white px-3 py-2 lg:hidden">
-          <MobileNav items={nav} />
-        </div>
-        <main className="flex-1 px-4 py-6 lg:px-8 lg:py-8">{children}</main>
+        <main className="flex-1 px-4 pb-[calc(env(safe-area-inset-bottom)+6rem)] pt-6 lg:px-8 lg:py-8">{children}</main>
+        <MobileTabBar items={nav} />
       </div>
-    </div>
-  );
-}
-
-function MobileNav({ items }: { items: NavItem[] }) {
-  return (
-    <div className="flex gap-2 overflow-x-auto">
-      {items.map((it) => (
-        <Link key={it.href} href={it.href} className="whitespace-nowrap rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-700">
-          {it.label}
-        </Link>
-      ))}
     </div>
   );
 }
@@ -74,8 +62,8 @@ function MobileNav({ items }: { items: NavItem[] }) {
 export const STUDENT_NAV: NavItem[] = [
   { href: "/panel/alumno", label: "Inicio", icon: "home", exact: true },
   { href: "/panel/alumno/clases", label: "Mis clases", icon: "calendar" },
-  { href: "/profesores", label: "Buscar profesores", icon: "search" },
-  { href: "/clases-grupales", label: "Clases grupales", icon: "users" },
+  { href: "/profesores", label: "Buscar profesores", icon: "search", short: "Buscar" },
+  { href: "/clases-grupales", label: "Clases grupales", icon: "users", short: "Grupales" },
   { href: "/panel/alumno/pagos", label: "Pagos", icon: "card" },
   { href: "/panel/notificaciones", label: "Notificaciones", icon: "list" },
 ];
@@ -83,15 +71,15 @@ export const STUDENT_NAV: NavItem[] = [
 export const TEACHER_NAV: NavItem[] = [
   { href: "/panel/profesor", label: "Inicio", icon: "home", exact: true },
   { href: "/panel/profesor/clases", label: "Mis clases", icon: "video" },
-  { href: "/panel/profesor/agenda", label: "Mi agenda", icon: "calendar" },
-  { href: "/panel/profesor/servicios", label: "Servicios y tarifas", icon: "layers" },
+  { href: "/panel/profesor/agenda", label: "Mi agenda", icon: "calendar", short: "Agenda" },
+  { href: "/panel/profesor/servicios", label: "Servicios y tarifas", icon: "layers", short: "Precios" },
   { href: "/panel/profesor/billetera", label: "Mis ganancias", icon: "wallet" },
   { href: "/panel/profesor/perfil", label: "Mi perfil", icon: "user" },
   { href: "/panel/notificaciones", label: "Notificaciones", icon: "list" },
 ];
 
 export const ADMIN_NAV: NavItem[] = [
-  { href: "/panel/admin", label: "Dashboard", icon: "chart", exact: true },
+  { href: "/panel/admin", label: "Dashboard", icon: "chart", exact: true, short: "Inicio" },
   { href: "/panel/admin/usuarios", label: "Usuarios", icon: "users" },
   { href: "/panel/admin/profesores", label: "Profesores", icon: "teacher" },
   { href: "/panel/admin/reservas", label: "Reservas", icon: "calendar" },

@@ -1,13 +1,15 @@
 import { AvatarUpload } from "@/components/avatar-upload";
 import Link from "next/link";
-import { AlertTriangle, BadgeCheck, ExternalLink, Landmark, Send, ShieldCheck, UserRound } from "lucide-react";
+import { AlertTriangle, BadgeCheck, ExternalLink, GraduationCap, Landmark, Send, ShieldCheck, UserRound } from "lucide-react";
 import type { TeacherStatus } from "@prisma/client";
 import { requireUser } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { fmtDateTime } from "@/lib/format";
 import { ActionForm, SubmitButton } from "@/components/form";
 import { EmptyState, PageHeader, Stars, StatusBadge } from "@/components/ui";
-import { saveBankAccountAction, submitForReviewAction, updateProfileAction } from "@/app/actions/teacher";
+import { saveBankAccountAction, submitForReviewAction, updateProfileAction, updateTeacherSubjectsAction } from "@/app/actions/teacher";
+import { SubjectPicker } from "@/components/subject-picker";
+import { activeSubjects } from "@/lib/teacher-subjects";
 
 const BANKS = [
   "Banco Itaú",
@@ -34,7 +36,10 @@ const STATUS_TEXT: Record<TeacherStatus, string> = {
 
 export default async function TeacherProfilePage() {
   const user = await requireUser(["TEACHER"]);
-  const teacher = await db.teacherProfile.findUnique({ where: { userId: user.id }, include: { bankAccount: true } });
+  const [teacher, subjects] = await Promise.all([
+    db.teacherProfile.findUnique({ where: { userId: user.id }, include: { bankAccount: true, subjects: { select: { id: true } } } }),
+    activeSubjects(),
+  ]);
   if (!teacher) return <EmptyState title="Perfil de profesor no encontrado" text="Contactá a soporte." />;
   const bank = teacher.bankAccount;
   const canSubmit = ["DRAFT", "REJECTED", "NEEDS_UPDATE"].includes(teacher.status);
@@ -45,6 +50,7 @@ export default async function TeacherProfilePage() {
     { label: "Ciudad", ok: !!teacher.city.trim() },
     { label: "Formación", ok: !!teacher.education.trim() },
     { label: "Niveles que enseñás", ok: !!teacher.levels.trim() },
+    { label: "Materias que enseñás", ok: teacher.subjects.length > 0 },
     { label: "Cuenta bancaria (para cobrar)", ok: !!bank },
   ];
 
@@ -106,6 +112,16 @@ export default async function TeacherProfilePage() {
               <div className="sm:col-span-2">
                 <SubmitButton pendingText="Guardando…">Guardar perfil</SubmitButton>
               </div>
+            </ActionForm>
+          </section>
+
+          {/* Materias */}
+          <section id="materias" className="card scroll-mt-24 p-5 sm:p-6">
+            <h2 className="flex items-center gap-2 text-lg font-bold text-navy-900"><GraduationCap className="h-5 w-5 text-brand-600" /> Materias que enseñás</h2>
+            <p className="mb-4 mt-1 text-sm text-slate-500">Elegí hasta 10. Con estas materias te encuentran los alumnos; los precios y la duración de cada clase los definís en <Link href="/panel/profesor/servicios" className="font-semibold text-brand-600">Servicios y precios</Link>.</p>
+            <ActionForm action={updateTeacherSubjectsAction} className="space-y-4" keepValues>
+              <SubjectPicker subjects={subjects} selected={teacher.subjects.map((x) => x.id)} />
+              <SubmitButton pendingText="Guardando…">Guardar materias</SubmitButton>
             </ActionForm>
           </section>
 

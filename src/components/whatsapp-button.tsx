@@ -15,7 +15,8 @@ export function WhatsAppIcon({ className = "h-5 w-5" }: { className?: string }) 
 }
 
 /** Botón flotante para pedir asistencia por WhatsApp. */
-export function WhatsAppButton() {
+/** raised: en los paneles sube por encima de la barra inferior del teléfono. */
+export function WhatsAppButton({ raised = false }: { raised?: boolean }) {
   return (
     <a
       href={whatsappLink()}
@@ -23,7 +24,8 @@ export function WhatsAppButton() {
       rel="noopener noreferrer"
       aria-label={`Pedir asistencia por WhatsApp al ${WHATSAPP_DISPLAY}`}
       title="¿Necesitás ayuda? Escribinos por WhatsApp"
-      className="group fixed bottom-5 right-5 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-[#25d366] text-white shadow-lg shadow-black/20 transition hover:scale-105 hover:bg-[#1ebe5b] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#25d366]/40 print:hidden sm:bottom-6 sm:right-6"
+      data-float-raise
+      className={`group fixed ${raised ? "bottom-[calc(env(safe-area-inset-bottom)+5.25rem)] lg:bottom-6" : "bottom-5 sm:bottom-6"} right-5 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-[#25d366] text-white shadow-lg shadow-black/20 transition hover:scale-105 hover:bg-[#1ebe5b] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#25d366]/40 print:hidden sm:right-6`}
     >
       <span className="absolute inset-0 -z-10 animate-ping rounded-full bg-[#25d366]/40 motion-reduce:hidden" />
       <WhatsAppIcon className="h-7 w-7" />

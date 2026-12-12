@@ -2,7 +2,8 @@ import Link from "next/link";
 import { ActionForm, SubmitButton } from "./form";
 import { loginAction, registerAction } from "@/app/actions/auth";
 import Image from "next/image";
-import { BadgeCheck } from "lucide-react";
+import { BadgeCheck, GraduationCap } from "lucide-react";
+import { SubjectPicker, type PickerSubject } from "./subject-picker";
 import studentPhoto from "@/assets/photos/student-home.jpg";
 import teacherPhoto from "@/assets/photos/teacher-desk.jpg";
 
@@ -12,7 +13,7 @@ export function AuthFrame({ title, subtitle, children, teacher = false }: { titl
     : ["Profesores verificados con reseñas", "Pagás con QR, tarjeta o transferencia", "Aula con video, pizarra y chat"];
   return (
     <div className="bg-surface">
-      <div className="mx-auto grid min-h-[calc(100vh-4rem)] max-w-7xl items-center gap-10 px-4 py-10 sm:px-6 lg:grid-cols-[1fr_1.05fr] lg:py-14">
+      <div className="mx-auto grid grid-cols-1 min-h-[calc(100vh-4rem)] max-w-7xl items-center gap-10 px-4 py-10 sm:px-6 lg:grid-cols-[1fr_1.05fr] lg:py-14">
         <div className="mx-auto w-full max-w-md rounded-3xl bg-white p-7 ring-1 ring-slate-200/70 sm:p-9">
           <h1 className="text-[1.75rem] font-extrabold tracking-[-0.03em] text-navy-900">{title}</h1>
           <p className="mt-1 text-slate-500">{subtitle}</p>
@@ -54,15 +55,15 @@ export function LoginForm({ next }: { next?: string }) {
   );
 }
 
-export function RegisterForm({ role }: { role: "STUDENT" | "TEACHER" }) {
+export function RegisterForm({ role, subjects = [] }: { role: "STUDENT" | "TEACHER"; subjects?: PickerSubject[] }) {
   return (
-    <ActionForm action={registerAction} className="space-y-4">
+    <ActionForm action={registerAction} className="space-y-4" keepValues>
       <input type="hidden" name="role" value={role} />
       <div>
         <label className="label" htmlFor="name">Nombre y apellido</label>
         <input id="name" name="name" required autoComplete="name" className="input" />
       </div>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
           <label className="label" htmlFor="email">Correo electrónico</label>
           <input id="email" name="email" type="email" required autoComplete="email" className="input" />
@@ -72,6 +73,15 @@ export function RegisterForm({ role }: { role: "STUDENT" | "TEACHER" }) {
           <input id="phone" name="phone" type="tel" placeholder="09xx xxx xxx" autoComplete="tel" className="input" />
         </div>
       </div>
+      {role === "TEACHER" && subjects.length > 0 && (
+        <div className="rounded-2xl bg-surface p-4">
+          <p className="flex items-center gap-2 font-bold text-navy-900">
+            <GraduationCap className="h-5 w-5 text-brand-600" /> ¿Qué vas a enseñar?
+          </p>
+          <p className="mb-3 mt-0.5 text-xs text-slate-500">Elegí una o varias materias (hasta 10). Después podés cambiarlas desde tu perfil.</p>
+          <SubjectPicker subjects={subjects} />
+        </div>
+      )}
       <div>
         <label className="label" htmlFor="password">Contraseña</label>
         <input id="password" name="password" type="password" required minLength={8} autoComplete="new-password" className="input" />

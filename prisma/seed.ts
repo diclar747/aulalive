@@ -284,6 +284,9 @@ async function main() {
       { userId: admin.id, title: "Solicitud de retiro", body: "Carlos Méndez solicitó Gs. 500.000", link: "/panel/admin/retiros" },
     ],
   });
+  // Cada profesor queda con las materias de sus servicios
+  await db.$executeRaw`INSERT INTO "_TeacherSubjects" ("A", "B") SELECT DISTINCT "subjectId", "teacherId" FROM "TeacherService" ON CONFLICT DO NOTHING`;
+
   await db.auditLog.create({ data: { actorId: admin.id, action: "seed", entity: "system", data: { note: "Datos de demostración cargados" } } });
 
   console.log(`\n✔ Datos cargados. Aula en vivo de prueba: /aula/${live.id}`);

@@ -88,7 +88,7 @@ export default async function PaymentsAdminPage({ searchParams }: { searchParams
 
       <section className="card mt-6 p-5">
         <h2 className="mb-3 text-base font-bold text-navy-900">Saldos por cuenta</h2>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {(Object.keys(ACCOUNT_LABEL) as LedgerAccount[]).map((a) => (
             <div key={a} className="rounded-xl bg-slate-50 px-4 py-3">
               <p className="text-xs font-semibold text-slate-500">{ACCOUNT_LABEL[a]}</p>

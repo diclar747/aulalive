@@ -39,7 +39,7 @@ export default async function GroupClassesPage() {
         {groups.length === 0 ? (
           <EmptyState title="No hay clases grupales programadas" text="Volvé pronto: los profesores publican nuevos talleres cada semana." />
         ) : (
-          <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
             {groups.map((g) => {
               const free = g.maxSeats - g.attendees.length;
               const closed = g.enrollmentClosesAt ? g.enrollmentClosesAt < now : false;

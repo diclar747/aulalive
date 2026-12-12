@@ -15,7 +15,7 @@ import { Avatar, Badge, EmptyState, Stars } from "@/components/ui";
 const STATUS_ALERT: Partial<Record<TeacherStatus, { title: string; text: string; tone: "amber" | "blue" | "red" }>> = {
   DRAFT: {
     title: "Tu perfil está en borrador",
-    text: "Completá tu perfil y envialo a revisión. Hasta que sea aprobado no podés publicar servicios ni recibir reservas.",
+    text: "Completá tu perfil y tus materias, cargá tus servicios con precios y tu agenda, y envialo a revisión. Cuando sea aprobado, los alumnos te van a poder reservar.",
     tone: "amber",
   },
   SUBMITTED: {

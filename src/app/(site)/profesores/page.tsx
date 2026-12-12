@@ -31,7 +31,7 @@ export default async function TeachersPage(props: PageProps<"/profesores">) {
           </div>
         </div>
       </div>
-      <div className="mx-auto grid max-w-7xl gap-6 px-4 py-8 sm:px-6 lg:grid-cols-[260px_1fr]">
+      <div className="mx-auto grid grid-cols-1 max-w-7xl gap-6 px-4 py-8 sm:px-6 lg:grid-cols-[260px_1fr]">
         <form className="card h-fit space-y-4 p-5 lg:sticky lg:top-20">
           <p className="flex items-center gap-2 font-bold text-navy-900"><SlidersHorizontal className="h-4 w-4" /> Filtros</p>
           <div>
@@ -82,7 +82,7 @@ export default async function TeachersPage(props: PageProps<"/profesores">) {
           {teachers.length === 0 ? (
             <EmptyState title="No encontramos profesores con esos filtros" text="Probá con otra materia o quitá algún filtro." action={<Link href="/profesores" className="btn btn-outline">Limpiar filtros</Link>} />
           ) : (
-            <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">{teachers.map((t) => <TeacherCard key={t.slug} t={t} />)}</div>
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">{teachers.map((t) => <TeacherCard key={t.slug} t={t} />)}</div>
           )}
         </div>
       </div>

@@ -26,7 +26,7 @@ export default async function CheckoutPage(props: PageProps<"/checkout/[orderId]
 
   return (
     <div className="bg-surface">
-      <div className="mx-auto grid max-w-5xl gap-6 px-4 py-10 sm:px-6 md:grid-cols-[1fr_380px]">
+      <div className="mx-auto grid grid-cols-1 max-w-5xl gap-6 px-4 py-10 sm:px-6 md:grid-cols-[1fr_380px]">
         <div className="card p-6">
           <h1 className="text-2xl font-bold text-navy-900">
             {order.status === "PAID" ? "¡Pago confirmado!" : order.status === "CREATED" ? "Confirmá tu pago" : "Pago no completado"}

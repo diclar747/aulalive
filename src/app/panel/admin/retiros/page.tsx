@@ -162,7 +162,7 @@ export default async function WithdrawalsAdminPage({ searchParams }: { searchPar
                   </div>
                 </div>
 
-                <div className="mt-4 grid gap-4 lg:grid-cols-3">
+                <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-3">
                   <div className="rounded-xl bg-slate-50 p-4">
                     <p className="mb-2 flex items-center gap-1.5 text-xs font-bold text-navy-900"><Landmark className="h-4 w-4 text-brand-600" />Cuenta destino (al solicitar)</p>
                     <dl className="grid grid-cols-2 gap-2">
@@ -254,7 +254,7 @@ export default async function WithdrawalsAdminPage({ searchParams }: { searchPar
                         <div className="mt-3 rounded-2xl border border-brand-100 bg-brand-50/40 p-4">
                           <ActionForm action={withdrawalPayAction}>
                             <input type="hidden" name="withdrawalId" value={w.id} />
-                            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
                               <div>
                                 <label className="label" htmlFor={`tb-${w.id}`}>Banco de origen / transferencia *</label>
                                 <input id={`tb-${w.id}`} name="transferBank" required minLength={2} defaultValue={b.bank} className="input" />

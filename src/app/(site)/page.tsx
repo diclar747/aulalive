@@ -90,7 +90,7 @@ export default async function Home() {
       {/* ───────── HERO ───────── */}
       <section className="relative overflow-hidden bg-navy-900 text-white">
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(60rem_40rem_at_85%_10%,#2639cc_0%,transparent_60%),radial-gradient(40rem_30rem_at_0%_100%,#1b2780_0%,transparent_70%)]" />
-        <div className="relative mx-auto grid max-w-7xl items-center gap-14 px-4 pb-20 pt-12 sm:px-6 lg:grid-cols-[1.05fr_1fr] lg:gap-12 lg:pb-24 lg:pt-16">
+        <div className="relative mx-auto grid grid-cols-1 max-w-7xl items-center gap-14 px-4 pb-20 pt-12 sm:px-6 lg:grid-cols-[1.05fr_1fr] lg:gap-12 lg:pb-24 lg:pt-16">
           <div className="animate-rise">
             <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-sm font-semibold text-white ring-1 ring-white/15">
               <span className="h-2 w-2 rounded-full bg-coral-500 animate-pulse-dot" />
@@ -197,7 +197,7 @@ export default async function Home() {
 
       {/* ───────── CIFRAS Y MEDIOS DE PAGO ───────── */}
       <section className="border-b border-slate-200/70 bg-white">
-        <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:px-6 lg:grid-cols-[1.4fr_1fr] lg:items-center">
+        <div className="mx-auto grid grid-cols-1 max-w-7xl gap-8 px-4 py-10 sm:px-6 lg:grid-cols-[1.4fr_1fr] lg:items-center">
           <dl className="grid grid-cols-2 gap-6 sm:grid-cols-4">
             {[
               [studentCount.toLocaleString("es-PY"), "alumnos registrados"],
@@ -258,7 +258,7 @@ export default async function Home() {
 
       {/* ───────── CÓMO FUNCIONA ───────── */}
       <section id="como-funciona" className="bg-white py-20">
-        <div className="mx-auto grid max-w-7xl items-center gap-14 px-4 sm:px-6 lg:grid-cols-2">
+        <div className="mx-auto grid grid-cols-1 max-w-7xl items-center gap-14 px-4 sm:px-6 lg:grid-cols-2">
           <div className="relative order-last pb-6 lg:order-first">
             <div className="relative aspect-[5/5.2] overflow-hidden rounded-[2rem]">
               <Photo src={studentHeadphones} alt="Niña con auriculares atenta a su clase en la computadora" sizes="(min-width:1024px) 45vw, 95vw" />
@@ -309,7 +309,7 @@ export default async function Home() {
             </div>
             <Link href="/profesores" className="btn btn-outline">Ver todos <ArrowRight className="h-4 w-4" /></Link>
           </div>
-          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {teachers.map((t) => <TeacherCard key={t.slug} t={t} />)}
           </div>
         </div>
@@ -319,7 +319,7 @@ export default async function Home() {
       <section className="relative overflow-hidden bg-navy-950 py-20 text-white">
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(50rem_30rem_at_100%_0%,#1e2ca3_0%,transparent_65%)]" />
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6">
-          <div className="grid gap-6 lg:grid-cols-[1fr_1fr] lg:items-end lg:gap-10">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_1fr] lg:items-end lg:gap-10">
             <div>
               <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-sm font-semibold text-coral-300"><Sparkles className="h-4 w-4" /> Aula virtual</span>
               <h2 className={`${H2} mt-4`}>Un aula hecha para explicar, preguntar y practicar</h2>
@@ -329,7 +329,7 @@ export default async function Home() {
 
           {/* Maqueta del aula */}
           <div className="mt-12 rounded-[1.75rem] bg-white/5 p-2 ring-1 ring-white/10 sm:p-3">
-            <div className="grid overflow-hidden rounded-2xl bg-navy-900 lg:grid-cols-[1fr_1.35fr_0.9fr]">
+            <div className="grid grid-cols-1 overflow-hidden rounded-2xl bg-navy-900 lg:grid-cols-[1fr_1.35fr_0.9fr]">
               <div className="grid grid-rows-[1fr_auto] gap-2 p-2">
                 <div className="relative min-h-56 overflow-hidden rounded-xl">
                   <Photo src={teacherDesk} alt="Profesora sonriendo frente a su computadora durante una clase" sizes="(min-width:1024px) 30vw, 95vw" />
@@ -390,7 +390,7 @@ export default async function Home() {
             </div>
           </div>
 
-          <div className="mt-10 grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-10 grid grid-cols-1 gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
             {CLASSROOM.map((f) => (
               <div key={f.t} className="flex gap-3.5">
                 <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/10 text-coral-300"><f.i className="h-5 w-5" /></span>
@@ -406,7 +406,7 @@ export default async function Home() {
 
       {/* ───────── PARA ALUMNOS / PROFESORES ───────── */}
       <section className="bg-white py-20">
-        <div className="mx-auto grid max-w-7xl gap-6 px-4 sm:px-6 lg:grid-cols-2">
+        <div className="mx-auto grid grid-cols-1 max-w-7xl gap-6 px-4 sm:px-6 lg:grid-cols-2">
           <article className="flex flex-col overflow-hidden rounded-[2rem] bg-brand-50">
             <div className="relative aspect-[16/9]">
               <Photo src={studentHome} alt="Estudiante tomando apuntes frente a su computadora en casa" sizes="(min-width:1024px) 45vw, 95vw" />
@@ -414,7 +414,7 @@ export default async function Home() {
             <div className="flex flex-1 flex-col p-7 sm:p-9">
               <p className="text-sm font-bold text-brand-600">Para estudiantes</p>
               <h3 className="mt-2 text-2xl font-extrabold tracking-tight text-navy-900 sm:text-3xl">Encontrá al profe ideal para vos</h3>
-              <ul className="mb-7 mt-5 grid gap-2.5 text-slate-700 sm:grid-cols-2">
+              <ul className="mb-7 mt-5 grid grid-cols-1 gap-2.5 text-slate-700 sm:grid-cols-2">
                 {["Profesores verificados con reseñas", "Clases individuales o grupales", "Pago con QR o tarjeta", "Archivos y chat de cada clase"].map((x) => (
                   <li key={x} className="flex gap-2"><BadgeCheck className="h-5 w-5 shrink-0 text-brand-600" /> {x}</li>
                 ))}
@@ -429,7 +429,7 @@ export default async function Home() {
             <div className="flex flex-1 flex-col p-7 sm:p-9">
               <p className="text-sm font-bold text-coral-300">Para profesores</p>
               <h3 className="mt-2 text-2xl font-extrabold tracking-tight sm:text-3xl">Enseñá online y cobrá por lo que sabés</h3>
-              <ul className="mb-7 mt-5 grid gap-2.5 text-brand-100 sm:grid-cols-2">
+              <ul className="mb-7 mt-5 grid grid-cols-1 gap-2.5 text-brand-100 sm:grid-cols-2">
                 {["Recibís el 80% de cada clase", "Vos definís tarifas y horarios", "Pizarra y pantalla compartida", "Retiros a tu banco en Paraguay"].map((x) => (
                   <li key={x} className="flex gap-2"><BadgeCheck className="h-5 w-5 shrink-0 text-coral-400" /> {x}</li>
                 ))}
@@ -447,7 +447,7 @@ export default async function Home() {
             <h2 className={`${H2} text-navy-900`}>Precios claros, sin sorpresas</h2>
             <p className="mt-3 text-lg text-slate-600">Cada profe define su tarifa. Sin suscripción ni costo de inscripción.</p>
           </div>
-          <div className="mt-10 grid gap-5 lg:grid-cols-3">
+          <div className="mt-10 grid grid-cols-1 gap-5 lg:grid-cols-3">
             <div className="card flex flex-col p-7">
               <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-50 text-brand-600"><Headphones className="h-6 w-6" /></span>
               <p className="mt-5 font-bold text-navy-900">Clase individual</p>
@@ -497,7 +497,7 @@ export default async function Home() {
               <h2 className={`${H2} max-w-2xl text-navy-900`}>Lo que cuentan los alumnos</h2>
               <p className="flex items-center gap-2 text-lg font-bold text-navy-900"><Star className="h-6 w-6 fill-sun-400 text-sun-400" /> {rating.toFixed(1)} <span className="text-base font-medium text-slate-500">promedio de {ratingAgg._count} reseñas</span></p>
             </div>
-            <div className="mt-10 grid gap-5 md:grid-cols-3">
+            <div className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-3">
               {reviews.map((r, i) => (
                 <figure key={r.id} className={`flex flex-col rounded-3xl p-7 ${i === 1 ? "bg-brand-600 text-white" : "bg-surface text-navy-900"}`}>
                   <div className="flex gap-0.5">{[1, 2, 3, 4, 5].map((k) => <Star key={k} className="h-5 w-5 fill-sun-400 text-sun-400" />)}</div>
@@ -518,7 +518,7 @@ export default async function Home() {
 
       {/* ───────── CELULAR ───────── */}
       <section className="overflow-hidden bg-brand-600 text-white">
-        <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 pt-16 sm:px-6 lg:grid-cols-[1fr_1.1fr] lg:pt-0">
+        <div className="mx-auto grid grid-cols-1 max-w-7xl items-center gap-12 px-4 pt-16 sm:px-6 lg:grid-cols-[1fr_1.1fr] lg:pt-0">
           <div className="lg:py-20">
             <span className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-sm font-semibold"><Smartphone className="h-4 w-4" /> También en el celular</span>
             <h2 className={`${H2} mt-4`}>Tu aula entra en el bolsillo</h2>
@@ -571,7 +571,7 @@ export default async function Home() {
 
       {/* ───────── FAQ ───────── */}
       <section className="bg-white py-20">
-        <div className="mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 lg:grid-cols-[0.8fr_1.2fr]">
+        <div className="mx-auto grid grid-cols-1 max-w-7xl gap-10 px-4 sm:px-6 lg:grid-cols-[0.8fr_1.2fr]">
           <div>
             <h2 className={`${H2} text-navy-900`}>Preguntas frecuentes</h2>
             <p className="mt-3 text-lg text-slate-600">¿No encontrás lo que buscás? Escribinos y te respondemos en el día.</p>
@@ -597,7 +597,7 @@ export default async function Home() {
       {/* ───────── LLAMADA FINAL ───────── */}
       <section className="bg-white pb-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <div className="grid overflow-hidden rounded-[2rem] bg-coral-500 text-ink lg:grid-cols-[1.1fr_1fr]">
+          <div className="grid grid-cols-1 overflow-hidden rounded-[2rem] bg-coral-500 text-ink lg:grid-cols-[1.1fr_1fr]">
             <div className="p-8 sm:p-12">
               <h2 className="text-3xl font-extrabold tracking-[-0.03em] sm:text-5xl sm:leading-[1.05]">Tu próxima clase puede empezar hoy</h2>
               <p className="mt-4 max-w-md text-lg text-ink/80">Registrate gratis, elegí a tu profe y reservá el horario que te quede bien.</p>

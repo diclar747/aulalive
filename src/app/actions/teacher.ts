@@ -12,6 +12,7 @@ import { getSettings } from "@/lib/settings";
 import { gs, WEEKDAYS, minutesToHHMM, fmtDateTime } from "@/lib/format";
 import { zonedToUtc } from "@/lib/time";
 import type { FormState } from "@/components/form";
+import { parseTeacherSubjects } from "@/lib/teacher-subjects";
 
 // ───────────── Utilidades ─────────────
 
@@ -125,6 +126,17 @@ export async function updateProfileAction(_: FormState, fd: FormData): Promise<F
   return { ok: "Perfil actualizado." };
 }
 
+export async function updateTeacherSubjectsAction(_: FormState, fd: FormData): Promise<FormState> {
+  const { user, teacher } = await teacherContext();
+  if (!teacher) return { error: "No encontramos tu perfil de profesor." };
+  const parsed = await parseTeacherSubjects(fd);
+  if ("error" in parsed) return { error: parsed.error };
+  await db.teacherProfile.update({ where: { id: teacher.id }, data: { subjects: { set: parsed.ids.map((id) => ({ id })) } } });
+  await audit(user.id, "teacher.subjects.update", "teacher", teacher.id, { count: parsed.ids.length });
+  refresh(teacher.slug);
+  return { ok: "Materias actualizadas." };
+}
+
 export async function submitForReviewAction(_: FormState, fd: FormData): Promise<FormState> {
   void fd;
   const { user, teacher } = await teacherContext();
@@ -138,6 +150,7 @@ export async function submitForReviewAction(_: FormState, fd: FormData): Promise
   if (!teacher.city.trim()) missing.push("ciudad");
   if (!teacher.education.trim()) missing.push("formación");
   if (!teacher.levels.trim()) missing.push("niveles que enseñás");
+  if ((await db.teacherProfile.count({ where: { id: teacher.id, subjects: { some: {} } } })) === 0) missing.push("materias que enseñás");
   if (missing.length) return { error: `Completá y guardá: ${missing.join(", ")}.` };
 
   const ok = await db.$transaction(async (tx) => {
@@ -282,13 +295,16 @@ export async function saveServiceAction(_: FormState, fd: FormData): Promise<For
     return { ok: "Servicio actualizado. Las reservas existentes conservan su precio original." };
   }
 
-  if (teacher.status !== "APPROVED") return { error: "Tu perfil debe estar aprobado para publicar servicios." };
   const count = await db.teacherService.count({ where: { teacherId: teacher.id } });
   if (count >= 30) return { error: "Alcanzaste el máximo de 30 servicios." };
   const created = await db.teacherService.create({ data: { ...data, teacherId: teacher.id, active: true } });
   await audit(user.id, "teacher.service.create", "teacherService", created.id, { title: data.title, price: data.price, modality: data.modality });
   refresh(teacher.slug);
-  return { ok: "Servicio publicado." };
+  return {
+    ok: teacher.status === "APPROVED"
+      ? "Servicio publicado."
+      : "Servicio guardado. Se mostrará a los alumnos cuando tu perfil esté aprobado.",
+  };
 }
 
 export async function toggleServiceAction(_: FormState, fd: FormData): Promise<FormState> {
@@ -299,7 +315,6 @@ export async function toggleServiceAction(_: FormState, fd: FormData): Promise<F
   const activate = str(fd, "active") === "1";
   const svc = await db.teacherService.findFirst({ where: { id: id.data, teacherId: teacher.id } });
   if (!svc) return { error: "Servicio no encontrado." };
-  if (activate && teacher.status !== "APPROVED") return { error: "Tu perfil debe estar aprobado para activar servicios." };
   if (svc.active === activate) return { ok: activate ? "El servicio ya estaba activo." : "El servicio ya estaba inactivo." };
   await db.teacherService.update({ where: { id: svc.id }, data: { active: activate } });
   await audit(user.id, activate ? "teacher.service.activate" : "teacher.service.deactivate", "teacherService", svc.id, { title: svc.title });

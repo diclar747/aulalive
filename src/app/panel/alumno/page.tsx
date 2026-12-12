@@ -42,13 +42,13 @@ export default async function StudentHome() {
         </div>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <StatCard label="Mis clases" value={completed.length + upcoming.length} hint={`${upcoming.length} próximas`} icon={<BookOpen className="h-5 w-5" />} tone="violet" href="/panel/alumno/clases" />
         <StatCard label="Horas aprendidas" value={`${Math.round(hours)} h`} icon={<Clock className="h-5 w-5" />} tone="amber" />
         <StatCard label="Próximo turno" value={next ? `${fmtWeekday(next.startAt).split(",")[0]} ${fmtTime(next.startAt)}` : "—"} hint={next?.title} icon={<CalendarClock className="h-5 w-5" />} tone="green" />
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_320px]">
         <section className="card p-5">
           <div className="flex items-center justify-between">
             <h2 className="font-bold text-navy-900">Mis próximas clases</h2>

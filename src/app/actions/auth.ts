@@ -7,6 +7,7 @@ import { db } from "@/lib/db";
 import { createSession, destroySession, hashPassword, homeFor, verifyPassword } from "@/lib/auth";
 import { audit } from "@/lib/audit";
 import { slugify } from "@/lib/format";
+import { parseTeacherSubjects } from "@/lib/teacher-subjects";
 import type { FormState } from "@/components/form";
 
 // ───────────── Límite de intentos (en memoria, por proceso) ─────────────
@@ -118,6 +119,12 @@ export async function registerAction(_: FormState, fd: FormData): Promise<FormSt
   if (!parsed.success) return { error: parsed.error.issues[0]?.message };
   if (!fd.get("terms")) return { error: "Debés aceptar los términos y la política de privacidad." };
   const { name, email, phone, password } = parsed.data;
+  let subjectIds: string[] = [];
+  if (role === "TEACHER") {
+    const subjects = await parseTeacherSubjects(fd);
+    if ("error" in subjects) return { error: subjects.error };
+    subjectIds = subjects.ids;
+  }
   if (await db.user.findUnique({ where: { email } })) return { error: "Ya existe una cuenta con ese correo." };
   const passwordHash = await hashPassword(password);
   const user = await db.user.create({
@@ -128,11 +135,19 @@ export async function registerAction(_: FormState, fd: FormData): Promise<FormSt
       passwordHash,
       role,
       ...(role === "TEACHER"
-        ? { teacher: { create: { slug: `${slugify(name)}-${Math.random().toString(36).slice(2, 6)}`, status: "DRAFT" } } }
+        ? {
+            teacher: {
+              create: {
+                slug: `${slugify(name)}-${Math.random().toString(36).slice(2, 6)}`,
+                status: "DRAFT",
+                subjects: { connect: subjectIds.map((id) => ({ id })) },
+              },
+            },
+          }
         : {}),
     },
   });
-  await audit(user.id, "user.register", "user", user.id, { role, termsAcceptedAt: new Date().toISOString() });
+  await audit(user.id, "user.register", "user", user.id, { role, termsAcceptedAt: new Date().toISOString(), ...(subjectIds.length ? { subjects: subjectIds.length } : {}) });
   await createSession(user.id, (await headers()).get("user-agent"));
   redirect(role === "TEACHER" ? "/panel/profesor/perfil" : "/panel/alumno");
 }

@@ -223,3 +223,13 @@ body {
   .animate-float, .animate-rise, .animate-marquee, .animate-pulse-dot { animation: none; }
   html { scroll-behavior: auto; }
 }
+
+/* Páginas con barra fija abajo en el teléfono: los botones flotantes suben por encima */
+@media (max-width: 1023px) {
+  body:has([data-bottom-bar]) [data-float-raise] {
+    bottom: calc(env(safe-area-inset-bottom) + 5.5rem);
+  }
+  body:has([data-bottom-bar]) footer {
+    padding-bottom: calc(env(safe-area-inset-bottom) + 5rem);
+  }
+}

@@ -13,7 +13,7 @@ function Social({ label, d }: { label: string; d: string }) {
 export function SiteFooter() {
   return (
     <footer className="mt-auto bg-navy-950 text-white">
-      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
+      <div className="mx-auto grid grid-cols-1 max-w-7xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div>
           <Logo dark />
           <p className="mt-3 text-sm font-medium text-brand-200">Educa · Aprende · Crece</p>

@@ -17,6 +17,7 @@ async function load(slug: string) {
       user: true,
       services: { where: { active: true }, include: { subject: true }, orderBy: { price: "asc" } },
       reviews: { include: { student: true }, orderBy: { createdAt: "desc" }, take: 8 },
+      subjects: { where: { active: true }, orderBy: { sortOrder: "asc" }, select: { id: true, name: true } },
     },
   });
 }
@@ -77,12 +78,19 @@ export default async function TeacherProfilePage(props: PageProps<"/profesor/[sl
         </div>
       </div>
 
-      <div className="mx-auto grid max-w-7xl gap-6 px-4 py-8 sm:px-6 lg:grid-cols-[1fr_400px]">
+      <div className="mx-auto grid grid-cols-1 max-w-7xl gap-6 px-4 py-8 sm:px-6 lg:grid-cols-[1fr_400px]">
         <div className="space-y-6">
           <section className="card p-6">
             <h2 className="text-lg font-bold text-navy-900">Sobre mí</h2>
             <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-slate-600">{t.bio}</p>
-            <div className="mt-5 grid gap-4 sm:grid-cols-2">
+            {t.subjects.length > 0 && (
+              <div className="mt-4 flex flex-wrap gap-2">
+                {t.subjects.map((x) => (
+                  <span key={x.id} className="rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700">{x.name}</span>
+                ))}
+              </div>
+            )}
+            <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="flex gap-3 rounded-xl bg-slate-50 p-3">
                 <GraduationCap className="h-5 w-5 shrink-0 text-brand-600" />
                 <div><p className="text-xs font-semibold text-slate-500">Formación</p><p className="text-sm text-navy-900">{t.education}</p></div>
@@ -122,7 +130,7 @@ export default async function TeacherProfilePage(props: PageProps<"/profesor/[sl
           {groups.length > 0 && (
             <section className="card p-6">
               <h2 className="text-lg font-bold text-navy-900">Próximas clases grupales</h2>
-              <div className="mt-4 grid gap-3 sm:grid-cols-2">
+              <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {groups.map((g) => (
                   <Link key={g.id} href="/clases-grupales" className="rounded-xl border border-slate-200 p-4 hover:border-brand-400">
                     <p className="font-semibold text-navy-900">{g.title}</p>
@@ -152,7 +160,7 @@ export default async function TeacherProfilePage(props: PageProps<"/profesor/[sl
           </section>
         </div>
 
-        <aside className="lg:sticky lg:top-20 lg:h-fit">
+        <aside id="reservar" className="scroll-mt-20 lg:sticky lg:top-20 lg:h-fit">
           <div className="card p-6">
             <h2 className="text-lg font-bold text-navy-900">Reservá tu clase</h2>
             <p className="mb-4 text-xs text-slate-500">Clase en vivo en el aula virtual de AulaLive</p>
@@ -164,6 +172,17 @@ export default async function TeacherProfilePage(props: PageProps<"/profesor/[sl
           </div>
         </aside>
       </div>
+
+      {/* Barra fija para reservar en el teléfono */}
+      {t.services.length > 0 && (!user || user.role === "STUDENT") && (
+        <div data-bottom-bar className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-3 border-t border-slate-200 bg-white/95 px-4 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] pt-3 backdrop-blur lg:hidden print:hidden">
+          <div className="min-w-0 flex-1">
+            <p className="text-xs text-slate-500">Desde</p>
+            <p className="truncate text-lg font-extrabold text-navy-900">{gs(Math.min(...t.services.map((x) => x.price)))}</p>
+          </div>
+          <a href="#reservar" className="btn btn-accent px-6 py-3">Reservar clase</a>
+        </div>
+      )}
     </div>
   );
 }

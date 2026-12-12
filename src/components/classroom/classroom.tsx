@@ -503,7 +503,7 @@ export function Classroom({
                 onFollow={isTeacher ? undefined : () => { setFollowing(true); setPageState(teacherPage); }}
               />
             ) : isTeacher ? (
-              <div className="grid h-full auto-rows-fr gap-2 sm:grid-cols-2">
+              <div className="grid grid-cols-1 h-full auto-rows-fr gap-2 sm:grid-cols-2">
                 <VideoTile big stream={localStream} avatar={myAvatar} name={`${me.name} (vos)`} muted mirrored={!sharing} micOn={micOn} camOn={camOn || sharing} />
                 {others.map((p) => <VideoTile big key={p.userId} stream={remoteStreams[p.userId] ?? null} avatar={p.avatarUrl} name={p.name} micOn={p.micOn} camOn={p.camOn} />)}
               </div>

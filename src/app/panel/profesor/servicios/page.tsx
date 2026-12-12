@@ -13,7 +13,7 @@ const PRICE_UNIT_LABEL = { PER_CLASS: "por clase", PER_HOUR: "por hora", PER_PAR
 
 export default async function TeacherServicesPage() {
   const user = await requireUser(["TEACHER"]);
-  const teacher = await db.teacherProfile.findUnique({ where: { userId: user.id } });
+  const teacher = await db.teacherProfile.findUnique({ where: { userId: user.id }, include: { subjects: { select: { id: true } } } });
   if (!teacher) return <EmptyState title="Perfil de profesor no encontrado" text="Contactá a soporte." />;
 
   const [services, subjects, settings] = await Promise.all([
@@ -27,6 +27,7 @@ export default async function TeacherServicesPage() {
   ]);
   const approved = teacher.status === "APPROVED";
   const teacherPct = 100 - settings.commissionPct;
+  const mine = new Set(teacher.subjects.map((x) => x.id));
 
   return (
     <div>
@@ -36,7 +37,7 @@ export default async function TeacherServicesPage() {
         <div className="mb-6 flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-amber-900">
           <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" />
           <p className="text-sm">
-            Tu perfil todavía no está aprobado: no podés publicar ni activar servicios.{" "}
+            Ya podés cargar tus servicios y precios. Se mostrarán a los alumnos cuando tu perfil esté aprobado.{" "}
             <Link href="/panel/profesor/perfil" className="font-semibold underline">Revisá el estado de tu perfil</Link>.
           </p>
         </div>
@@ -64,7 +65,7 @@ export default async function TeacherServicesPage() {
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <h3 className="font-bold text-navy-900">{s.title}</h3>
-                    {s.active ? <Badge tone="green">Activo</Badge> : <Badge tone="gray">Inactivo</Badge>}
+                    {!s.active ? <Badge tone="gray">Inactivo</Badge> : approved ? <Badge tone="green">Activo</Badge> : <Badge tone="amber">Visible al aprobarte</Badge>}
                     {s.modality === "GROUP" ? (
                       <Badge tone="blue"><Users className="h-3 w-3" /> Grupal · {s.minSeats}–{s.maxSeats} alumnos</Badge>
                     ) : (
@@ -92,7 +93,7 @@ export default async function TeacherServicesPage() {
                     <Pencil className="h-4 w-4" /> Editar
                   </summary>
                   <div className="mt-4 rounded-2xl bg-slate-50 p-4">
-                    <ServiceForm service={s} subjects={subjects} />
+                    <ServiceForm service={s} subjects={subjects} mine={mine} />
                   </div>
                 </details>
                 <ActionForm action={toggleServiceAction}>
@@ -112,11 +113,7 @@ export default async function TeacherServicesPage() {
         <aside>
           <section className="card p-5">
             <h2 className="mb-4 flex items-center gap-2 text-lg font-bold text-navy-900"><Plus className="h-5 w-5 text-brand-600" /> Nuevo servicio</h2>
-            {approved ? (
-              <ServiceForm subjects={subjects} compact />
-            ) : (
-              <p className="text-sm text-slate-500">Vas a poder crear servicios cuando tu perfil sea aprobado.</p>
-            )}
+            <ServiceForm subjects={subjects} mine={mine} compact />
           </section>
         </aside>
       </div>
@@ -124,7 +121,9 @@ export default async function TeacherServicesPage() {
   );
 }
 
-function ServiceForm({ service, subjects, compact = false }: { service?: TeacherService; subjects: Subject[]; compact?: boolean }) {
+function ServiceForm({ service, subjects, mine, compact = false }: { service?: TeacherService; subjects: Subject[]; mine: Set<string>; compact?: boolean }) {
+  const own = subjects.filter((s) => mine.has(s.id));
+  const others = subjects.filter((s) => !mine.has(s.id));
   const p = service ? `edit-${service.id}` : "new";
   return (
     <ActionForm action={saveServiceAction} className={`grid grid-cols-1 gap-3 ${compact ? "" : "sm:grid-cols-2"}`}>
@@ -137,7 +136,18 @@ function ServiceForm({ service, subjects, compact = false }: { service?: Teacher
         <label className="label" htmlFor={`${p}-subject`}>Materia</label>
         <select id={`${p}-subject`} name="subjectId" className="input" required defaultValue={service?.subjectId ?? ""}>
           <option value="" disabled>Seleccioná</option>
-          {subjects.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+          {own.length > 0 ? (
+            <>
+              <optgroup label="Tus materias">
+                {own.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+              </optgroup>
+              <optgroup label="Otras materias">
+                {others.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+              </optgroup>
+            </>
+          ) : (
+            subjects.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)
+          )}
         </select>
       </div>
       <div>

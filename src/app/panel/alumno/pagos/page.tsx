@@ -18,7 +18,7 @@ export default async function StudentPayments() {
   return (
     <div>
       <PageHeader title="Pagos" subtitle="Historial de pagos, recibos y reembolsos" />
-      <div className="mb-6 grid gap-4 sm:grid-cols-3">
+      <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
         <StatCard label="Total pagado" value={gs(paid.reduce((a, o) => a + o.amount, 0))} icon={<Receipt className="h-5 w-5" />} />
         <StatCard label="Pagos realizados" value={paid.length} icon={<CreditCard className="h-5 w-5" />} tone="blue" />
         <StatCard label="Reembolsos" value={gs(refunded.reduce((a, o) => a + o.amount, 0))} icon={<QrCode className="h-5 w-5" />} tone="amber" />

@@ -31,7 +31,7 @@ export default async function SettingsAdminPage() {
     <>
       <PageHeader title="Configuración" subtitle="Parámetros del negocio · se aplican a nuevas operaciones" />
 
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <section className="card p-5 lg:col-span-2">
           <div className="mb-4 flex items-center justify-between gap-3">
             <h2 className="flex items-center gap-2 text-base font-bold text-navy-900"><Settings2 className="h-5 w-5 text-brand-600" />Parámetros</h2>
@@ -43,7 +43,7 @@ export default async function SettingsAdminPage() {
             </p>
           )}
           <ActionForm action={updateSettingsAction}>
-            <fieldset disabled={!manage} className="grid gap-4 sm:grid-cols-2">
+            <fieldset disabled={!manage} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               {keys.map((k) => {
                 const m = META[k];
                 return (
