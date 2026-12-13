@@ -5,7 +5,7 @@ import Image from "next/image";
 import { BadgeCheck, GraduationCap } from "lucide-react";
 import { SubjectPicker, type PickerSubject } from "./subject-picker";
 import studentPhoto from "@/assets/photos/student-home.jpg";
-import teacherPhoto from "@/assets/photos/teacher-desk.jpg";
+import teacherPhoto from "@/assets/photos/teacher-board.jpg";
 
 export function AuthFrame({ title, subtitle, children, teacher = false }: { title: string; subtitle: string; children: React.ReactNode; teacher?: boolean }) {
   const points = teacher
@@ -19,8 +19,21 @@ export function AuthFrame({ title, subtitle, children, teacher = false }: { titl
           <p className="mt-1 text-slate-500">{subtitle}</p>
           <div className="mt-7">{children}</div>
         </div>
-        <div className="relative hidden h-full min-h-[36rem] overflow-hidden rounded-[2rem] bg-navy-900 lg:block">
-          <Image src={teacher ? teacherPhoto : studentPhoto} alt="" placeholder="blur" sizes="50vw" className="absolute inset-0 h-full w-full object-cover" preload loading="eager" />
+        <div className="relative hidden overflow-hidden rounded-[2rem] bg-navy-900 lg:sticky lg:top-24 lg:block lg:h-[calc(100vh-8rem)] lg:max-h-[52rem] lg:min-h-[32rem] lg:self-start">
+          <Image
+            src={teacher ? teacherPhoto : studentPhoto}
+            alt={teacher ? "Profesor dando clase frente al pizarrón" : ""}
+            placeholder="blur"
+            sizes="50vw"
+            className={`absolute inset-0 h-full w-full object-cover ${teacher ? "object-[22%_center]" : ""}`}
+            preload
+            loading="eager"
+          />
+          {teacher && (
+            <span className="absolute left-6 top-6 inline-flex items-center gap-2 rounded-full bg-white/90 px-3 py-1.5 text-xs font-bold text-navy-900 shadow-lg backdrop-blur">
+              <span className="h-2 w-2 animate-pulse rounded-full bg-coral-500" /> Clase en vivo
+            </span>
+          )}
           <div className="absolute inset-0 bg-gradient-to-t from-navy-950/95 via-navy-950/30 to-transparent" />
           <div className="absolute inset-x-0 bottom-0 p-10 text-white">
             <p className="text-3xl font-extrabold leading-tight tracking-[-0.03em]">{teacher ? "Enseñá desde donde estés" : "Tu próxima clase te está esperando"}</p>
