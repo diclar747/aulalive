@@ -544,7 +544,7 @@ export default async function Home() {
                 </div>
                 <div className="mt-3 overflow-hidden rounded-2xl bg-navy-900 text-white">
                   <div className="relative h-24">
-                    <Photo src={subjectPhoto("matematicas")} alt="" sizes="260px" />
+                    <Photo src={subjectPhoto("ingreso")} alt="" sizes="260px" />
                     <span className="absolute left-2 top-2 flex items-center gap-1 rounded-md bg-coral-500 px-1.5 py-0.5 text-[10px] font-bold text-ink">En vivo</span>
                   </div>
                   <div className="p-3">
