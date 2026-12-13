@@ -1,7 +1,13 @@
 import type { Metadata } from "next";
+import { OG_BASE } from "@/lib/seo";
 import { InfoPage } from "@/components/info-page";
 
-export const metadata: Metadata = { title: "Política de privacidad" };
+export const metadata: Metadata = {
+  title: "Política de privacidad",
+  description: "Cómo AulaLive protege tus datos personales y de pago en la plataforma de clases online.",
+  alternates: { canonical: "/privacidad" },
+  openGraph: { ...OG_BASE, url: "/privacidad", title: "Política de privacidad · AulaLive", description: "Cómo AulaLive protege tus datos personales y de pago en la plataforma de clases online." },
+};
 
 export default function Page() {
   return (

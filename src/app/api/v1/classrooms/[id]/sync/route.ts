@@ -2,6 +2,7 @@ import type { Prisma } from "@prisma/client";
 import { getUser } from "@/lib/auth";
 import { classroomAccess } from "@/lib/classroom";
 import { db } from "@/lib/db";
+import { notify } from "@/lib/audit";
 
 const ONLINE_MS = 8000;
 const TYPING_MS = 4000;
@@ -67,8 +68,15 @@ export async function GET(req: Request, ctx: RouteContext<"/api/v1/classrooms/[i
     await db.classroomParticipant.update({ where: { bookingId_userId: { bookingId: id, userId: user.id } }, data: { lastSeenAt: now } });
   }
   if (access.role === "TEACHER" && access.booking.status === "CONFIRMED") {
-    await db.booking.update({ where: { id }, data: { status: "IN_PROGRESS", startedAt: now } });
-    await db.bookingStatusHistory.create({ data: { bookingId: id, fromStatus: "CONFIRMED", toStatus: "IN_PROGRESS", actorId: user.id, reason: "El profesor inició la clase" } });
+    const started = await db.booking.updateMany({ where: { id, status: "CONFIRMED" }, data: { status: "IN_PROGRESS", startedAt: now } });
+    if (started.count > 0) {
+      await db.bookingStatusHistory.create({ data: { bookingId: id, fromStatus: "CONFIRMED", toStatus: "IN_PROGRESS", actorId: user.id, reason: "El profesor inició la clase" } });
+      // Aviso push a los alumnos: el profesor ya está en el aula
+      const attendees = await db.bookingAttendee.findMany({ where: { bookingId: id, status: "PAID" }, select: { studentId: true } });
+      for (const a of attendees) {
+        await notify(a.studentId, "¡Tu clase empezó! 🔴", `${user.name} ya está en el aula: ${access.booking.title}.`, `/aula/${id}`, undefined, { urgent: true, tag: `started-${id}` });
+      }
+    }
   }
 
   const maxSignal = signalAfter < 0 ? await db.rtcSignal.aggregate({ where: { bookingId: id }, _max: { id: true } }) : null;

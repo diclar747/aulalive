@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { OG_BASE } from "@/lib/seo";
 import Link from "next/link";
 import { SlidersHorizontal } from "lucide-react";
 import { db } from "@/lib/db";
@@ -6,7 +7,24 @@ import { searchTeachers } from "@/lib/catalog";
 import { TeacherCard } from "@/components/teacher-card";
 import { EmptyState } from "@/components/ui";
 
-export const metadata: Metadata = { title: "Profesores" };
+export async function generateMetadata(props: PageProps<"/profesores">): Promise<Metadata> {
+  const sp = await props.searchParams;
+  const materia = typeof sp.materia === "string" ? sp.materia : "";
+  const filtered = Object.keys(sp).length > 0;
+  const subject = materia ? await db.subject.findFirst({ where: { slug: materia, active: true }, select: { name: true, slug: true } }) : null;
+  const title = subject ? `Profesores de ${subject.name} online en Paraguay` : "Profesores particulares online en Paraguay";
+  const description = subject
+    ? `Encontrá profesores particulares de ${subject.name} verificados en AulaLive. Compará precios en guaraníes, reseñas y horarios, y reservá tu clase online en vivo.`
+    : "Encontrá tu profesor particular ideal: matemáticas, física, química, inglés, portugués, programación, ingreso a la UNA y más. Profesores verificados de Paraguay, precios en guaraníes, reseñas reales y horarios disponibles.";
+  return {
+    title,
+    description,
+    keywords: ["profesores particulares Paraguay", "profesor particular online", "buscar profesor particular", "profesores verificados", "clases particulares Asunción", ...(subject ? [`profesor de ${subject.name.toLowerCase()}`, `clases de ${subject.name.toLowerCase()} online`] : [])],
+    openGraph: { ...OG_BASE, url: "/profesores", title: `${title} · AulaLive`, description },
+    // Las búsquedas con filtros no se indexan: la página principal de cada materia es /materias/<materia>
+    ...(filtered ? { robots: { index: false, follow: true } } : { alternates: { canonical: "/profesores" } }),
+  };
+}
 
 export default async function TeachersPage(props: PageProps<"/profesores">) {
   const sp = await props.searchParams;

@@ -8,13 +8,20 @@ import { Avatar, Logo } from "./ui";
 import { MobileTabBar, PanelNav, type NavItem } from "./panel-nav";
 import { WhatsAppButton } from "./whatsapp-button";
 import { InstallPrompt } from "./install-prompt";
+import { PushPrompt } from "./push-prompt";
+import { vapidPublicKey } from "@/lib/push";
 
 export async function PanelShell({ user, nav, children }: { user: SessionUser; nav: NavItem[]; children: ReactNode }) {
-  const unread = await db.notification.count({ where: { userId: user.id, readAt: null } });
+  const [unread, publicKey] = await Promise.all([
+    db.notification.count({ where: { userId: user.id, readAt: null } }),
+    vapidPublicKey().catch(() => null),
+  ]);
+  const pushRole = user.role === "STUDENT" ? "STUDENT" : user.role === "TEACHER" ? "TEACHER" : "STAFF";
   return (
     <div className="flex min-h-screen bg-surface">
       <WhatsAppButton raised />
       <InstallPrompt raised />
+      {publicKey && <PushPrompt publicKey={publicKey} role={pushRole} />}
       <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col bg-navy-900 px-4 py-5 lg:flex">
         <Logo dark className="px-2" />
         <div className="mt-7 flex flex-col items-center text-center">

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { getUser } from "@/lib/auth";
 import { Onboarding } from "./onboarding";
 
-export const metadata: Metadata = { title: "Bienvenido" };
+export const metadata: Metadata = { title: "Bienvenido", robots: { index: false, follow: false } };
 
 /** Punto de entrada de la app instalada (start_url del manifest). */
 export default async function AppEntry() {

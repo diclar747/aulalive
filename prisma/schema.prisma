@@ -39,17 +39,18 @@ model User {
   createdAt       DateTime   @default(now())
   updatedAt       DateTime   @updatedAt
 
-  sessions       Session[]
-  teacher        TeacherProfile?
-  attendances    BookingAttendee[]
-  paymentOrders  PaymentOrder[]
-  notifications  Notification[]
-  reviews        Review[]
-  chatMessages   ChatMessage[]
-  classroomFiles ClassroomFile[]
-  chatReactions  ChatReaction[]
-  favorites      Favorite[]
-  auditLogs      AuditLog[]        @relation("AuditActor")
+  sessions          Session[]
+  teacher           TeacherProfile?
+  attendances       BookingAttendee[]
+  paymentOrders     PaymentOrder[]
+  notifications     Notification[]
+  pushSubscriptions PushSubscription[]
+  reviews           Review[]
+  chatMessages      ChatMessage[]
+  classroomFiles    ClassroomFile[]
+  chatReactions     ChatReaction[]
+  favorites         Favorite[]
+  auditLogs         AuditLog[]         @relation("AuditActor")
 
   @@index([role])
 }
@@ -237,6 +238,8 @@ model Booking {
   // Garantía de unicidad: profesor + inicio, solo mientras la reserva esté activa
   slotKey            String?        @unique
   startedAt          DateTime?
+  /// Cuándo se envió el recordatorio de "tu clase empieza en 10 minutos"
+  reminderSentAt     DateTime?
   completedAt        DateTime?
   releaseAt          DateTime?
   fundsReleasedAt    DateTime?
@@ -542,6 +545,23 @@ model Notification {
   createdAt DateTime  @default(now())
 
   @@index([userId, createdAt])
+}
+
+/// Suscripción a notificaciones push (Web Push estándar, sin servicios de terceros): una por dispositivo/navegador.
+model PushSubscription {
+  id            String    @id @default(uuid()) @db.Uuid
+  userId        String    @db.Uuid
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  endpoint      String    @unique
+  p256dh        String
+  auth          String
+  userAgent     String    @default("")
+  failures      Int       @default(0)
+  lastSuccessAt DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([userId])
 }
 
 model AuditLog {

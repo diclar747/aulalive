@@ -1,7 +1,14 @@
 import type { Metadata } from "next";
 import { InfoPage } from "@/components/info-page";
+import { ldJson, OG_BASE } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Preguntas frecuentes" };
+export const metadata: Metadata = {
+  title: "Preguntas frecuentes",
+  description: "Respuestas sobre las clases online de AulaLive: pagos con QR y tarjeta, reservas, cancelaciones, reembolsos, aula virtual, notificaciones y cómo cobrar como profesor en Paraguay.",
+  keywords: ["preguntas frecuentes clases online", "cómo pagar clase online Paraguay", "cancelar clase reembolso", "cobrar como profesor online"],
+  alternates: { canonical: "/preguntas-frecuentes" },
+  openGraph: { ...OG_BASE, url: "/preguntas-frecuentes", title: "Preguntas frecuentes · AulaLive" },
+};
 
 const FAQ = [
   ["¿Qué medios de pago aceptan?", "Tarjetas de crédito y débito, y pagos QR desde la app de tu banco o billetera. AulaLive nunca almacena los datos de tu tarjeta."],
@@ -17,6 +24,12 @@ const FAQ = [
 export default function Page() {
   return (
     <InfoPage title="Preguntas frecuentes">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: ldJson({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: FAQ.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }),
+        }}
+      />
       {FAQ.map(([q, a]) => (
         <div key={q}>
           <h2>{q}</h2>

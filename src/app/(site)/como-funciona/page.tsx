@@ -1,8 +1,15 @@
 import type { Metadata } from "next";
+import { OG_BASE } from "@/lib/seo";
 import Link from "next/link";
 import { InfoPage } from "@/components/info-page";
 
-export const metadata: Metadata = { title: "Cómo funciona" };
+export const metadata: Metadata = {
+  title: "Cómo funciona",
+  description: "Así funciona AulaLive: elegí un profesor verificado, reservá un horario, pagá con QR o tarjeta en guaraníes y entrá al aula virtual en vivo desde tu celular o computadora.",
+  keywords: ["cómo funcionan las clases online","reservar clase particular online","aula virtual en vivo","pagar clase con QR Paraguay"],
+  alternates: { canonical: "/como-funciona" },
+  openGraph: { ...OG_BASE, url: "/como-funciona", title: "Cómo funciona · AulaLive", description: "Así funciona AulaLive: elegí un profesor verificado, reservá un horario, pagá con QR o tarjeta en guaraníes y entrá al aula virtual en vivo desde tu celular o computadora." },
+};
 
 export default function Page() {
   return (

@@ -10,7 +10,7 @@ import { fmtDateTime, gs } from "@/lib/format";
 import { Avatar } from "@/components/ui";
 import { CheckoutClient } from "@/components/checkout-client";
 
-export const metadata: Metadata = { title: "Pago" };
+export const metadata: Metadata = { title: "Pago", robots: { index: false, follow: false } };
 
 export default async function CheckoutPage(props: PageProps<"/checkout/[orderId]">) {
   const user = await requireUser(["STUDENT"]);

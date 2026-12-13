@@ -6,7 +6,7 @@ import { getUser, requireUser } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { BookingError, cancelBooking, holdGroupSeat, holdIndividualBooking } from "@/lib/bookings";
 import { buildSandboxEvent, processPaymentWebhook, sandboxEnabled } from "@/lib/payments";
-import { audit } from "@/lib/audit";
+import { audit, notify } from "@/lib/audit";
 import type { FormState } from "@/components/form";
 
 export async function reserveIndividual(_: FormState, fd: FormData): Promise<FormState> {
@@ -103,6 +103,10 @@ export async function leaveReview(_: FormState, fd: FormData): Promise<FormState
   }
   const agg = await db.review.aggregate({ where: { teacherId: booking.teacherId }, _avg: { rating: true }, _count: true });
   await db.teacherProfile.update({ where: { id: booking.teacherId }, data: { ratingAvg: agg._avg.rating ?? 0, ratingCount: agg._count } });
+  const teacher = await db.teacherProfile.findUnique({ where: { id: booking.teacherId }, select: { userId: true } });
+  if (teacher) {
+    await notify(teacher.userId, `Nueva reseña: ${"★".repeat(rating)}`, `${user.name}: ${comment ? `“${comment.slice(0, 120)}”` : `calificó tu clase ${booking.title}.`}`, "/panel/profesor");
+  }
   await audit(user.id, "review.create", "booking", bookingId, { rating });
   revalidatePath("/panel/alumno/clases");
   return { ok: "¡Gracias por tu reseña!" };

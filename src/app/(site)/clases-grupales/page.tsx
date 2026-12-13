@@ -6,8 +6,15 @@ import { fmtDateTime, gs } from "@/lib/format";
 import { Avatar, EmptyState, SubjectIcon } from "@/components/ui";
 import { ActionForm, SubmitButton } from "@/components/form";
 import { joinGroupClass } from "@/app/actions/booking";
+import { abs, ldJson, OG_BASE } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Clases grupales" };
+export const metadata: Metadata = {
+  title: "Clases grupales y talleres online en Paraguay",
+  description: "Clases grupales online en vivo a precio reducido: talleres de matemáticas, inglés, programación, preparación para el ingreso y más, con profesores verificados de Paraguay. Cupos limitados, pago en guaraníes.",
+  keywords: ["clases grupales online", "talleres online Paraguay", "cursos grupales en vivo", "curso de ingreso grupal", "clases grupales baratas", "taller online en vivo"],
+  alternates: { canonical: "/clases-grupales" },
+  openGraph: { ...OG_BASE, url: "/clases-grupales", title: "Clases grupales y talleres online · AulaLive" },
+};
 export const dynamic = "force-dynamic";
 
 export default async function GroupClassesPage() {
@@ -27,8 +34,35 @@ export default async function GroupClassesPage() {
     },
     orderBy: { startAt: "asc" },
   });
+  const ld = {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: "Clases grupales online",
+    itemListElement: groups.slice(0, 30).map((g, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      item: {
+        "@type": "EducationEvent",
+        name: g.title,
+        description: g.service.description || `Clase grupal de ${g.service.subject.name} en vivo`,
+        startDate: g.startAt.toISOString(),
+        endDate: g.endAt.toISOString(),
+        eventStatus: "https://schema.org/EventScheduled",
+        eventAttendanceMode: "https://schema.org/OnlineEventAttendanceMode",
+        location: { "@type": "VirtualLocation", url: abs(`/profesor/${g.teacher.slug}`) },
+        educationalLevel: g.service.level,
+        inLanguage: "es",
+        organizer: { "@type": "Organization", name: "AulaLive", url: abs("/") },
+        performer: { "@type": "Person", name: g.teacher.user.name, url: abs(`/profesor/${g.teacher.slug}`) },
+        maximumAttendeeCapacity: g.maxSeats,
+        remainingAttendeeCapacity: Math.max(0, g.maxSeats - g.attendees.length),
+        offers: { "@type": "Offer", price: g.price, priceCurrency: "PYG", availability: g.maxSeats - g.attendees.length > 0 ? "https://schema.org/InStock" : "https://schema.org/SoldOut", url: abs("/clases-grupales"), validFrom: g.createdAt.toISOString() },
+      },
+    })),
+  };
   return (
     <div className="bg-surface">
+      {groups.length > 0 && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(ld) }} />}
       <div className="bg-navy-900 text-white">
         <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
           <h1 className="text-4xl font-extrabold tracking-[-0.03em] sm:text-5xl">Clases grupales</h1>

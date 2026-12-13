@@ -6,6 +6,8 @@ import { ADMIN_ROLES, requireUser } from "@/lib/auth";
 import { ADMIN_NAV, PanelShell, STUDENT_NAV, TEACHER_NAV } from "@/components/panel-shell";
 import { EmptyState, PageHeader } from "@/components/ui";
 import { fmtDateTime } from "@/lib/format";
+import { PushSettings } from "@/components/push-settings";
+import { vapidPublicKey } from "@/lib/push";
 
 async function markAllRead() {
   "use server";
@@ -17,7 +19,10 @@ async function markAllRead() {
 export default async function NotificationsPage() {
   const user = await requireUser();
   const nav = user.role === "TEACHER" ? TEACHER_NAV : user.role === "STUDENT" ? STUDENT_NAV : ADMIN_ROLES.includes(user.role) ? ADMIN_NAV : [];
-  const items = await db.notification.findMany({ where: { userId: user.id }, orderBy: { createdAt: "desc" }, take: 100 });
+  const [items, publicKey] = await Promise.all([
+    db.notification.findMany({ where: { userId: user.id }, orderBy: { createdAt: "desc" }, take: 100 }),
+    vapidPublicKey().catch(() => null),
+  ]);
   return (
     <PanelShell user={user} nav={nav}>
       <PageHeader
@@ -25,6 +30,7 @@ export default async function NotificationsPage() {
         subtitle="Avisos de reservas, pagos, clases y retiros"
         actions={<form action={markAllRead}><button className="btn btn-outline btn-sm">Marcar todo como leído</button></form>}
       />
+      {publicKey && <PushSettings publicKey={publicKey} />}
       <div className="card divide-y divide-slate-100">
         {items.length === 0 && <div className="p-6"><EmptyState title="Sin notificaciones" /></div>}
         {items.map((n) => (

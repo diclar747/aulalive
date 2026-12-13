@@ -3,7 +3,7 @@ import { WifiOff } from "lucide-react";
 import { LogoMark } from "@/components/ui";
 import { ReloadButton } from "./reload-button";
 
-export const metadata: Metadata = { title: "Sin conexión" };
+export const metadata: Metadata = { title: "Sin conexión", robots: { index: false, follow: false } };
 
 export default function OfflinePage() {
   return (

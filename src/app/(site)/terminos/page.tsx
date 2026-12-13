@@ -1,7 +1,13 @@
 import type { Metadata } from "next";
+import { OG_BASE } from "@/lib/seo";
 import { InfoPage } from "@/components/info-page";
 
-export const metadata: Metadata = { title: "Términos y condiciones" };
+export const metadata: Metadata = {
+  title: "Términos y condiciones",
+  description: "Términos y condiciones de uso de AulaLive, la plataforma de clases particulares online en vivo de Paraguay.",
+  alternates: { canonical: "/terminos" },
+  openGraph: { ...OG_BASE, url: "/terminos", title: "Términos y condiciones · AulaLive", description: "Términos y condiciones de uso de AulaLive, la plataforma de clases particulares online en vivo de Paraguay." },
+};
 
 export default function Page() {
   return (

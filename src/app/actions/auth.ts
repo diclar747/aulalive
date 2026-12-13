@@ -5,7 +5,7 @@ import { headers } from "next/headers";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { createSession, destroySession, hashPassword, homeFor, verifyPassword } from "@/lib/auth";
-import { audit } from "@/lib/audit";
+import { audit, notify } from "@/lib/audit";
 import { slugify } from "@/lib/format";
 import { parseTeacherSubjects } from "@/lib/teacher-subjects";
 import type { FormState } from "@/components/form";
@@ -148,6 +148,12 @@ export async function registerAction(_: FormState, fd: FormData): Promise<FormSt
     },
   });
   await audit(user.id, "user.register", "user", user.id, { role, termsAcceptedAt: new Date().toISOString(), ...(subjectIds.length ? { subjects: subjectIds.length } : {}) });
+  if (role === "TEACHER") {
+    const admins = await db.user.findMany({ where: { role: { in: ["SUPER_ADMIN", "MODERATOR"] }, status: "ACTIVE" }, select: { id: true } });
+    for (const a of admins) {
+      await notify(a.id, "Nuevo profesor registrado", `${name} creó su cuenta de profesor. Cuando envíe su perfil vas a poder revisarlo.`, "/panel/admin/profesores");
+    }
+  }
   await createSession(user.id, (await headers()).get("user-agent"));
   redirect(role === "TEACHER" ? "/panel/profesor/perfil" : "/panel/alumno");
 }

@@ -6,7 +6,7 @@ import { classroomAccess } from "@/lib/classroom";
 import { Classroom } from "@/components/classroom/classroom";
 import { LogoMark } from "@/components/ui";
 
-export const metadata: Metadata = { title: "Aula virtual" };
+export const metadata: Metadata = { title: "Aula virtual", robots: { index: false, follow: false } };
 
 export default async function ClassroomPage(props: PageProps<"/aula/[bookingId]">) {
   const { bookingId } = await props.params;

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
 import {
@@ -9,6 +10,7 @@ import { db } from "@/lib/db";
 import { featuredTeachers } from "@/lib/catalog";
 import { gs } from "@/lib/format";
 import { TeacherCard } from "@/components/teacher-card";
+import { abs, ldJson, ORGANIZATION_LD, SITE_URL } from "@/lib/seo";
 import { Avatar, SubjectIcon } from "@/components/ui";
 
 import hero from "@/assets/photos/hero.jpg";
@@ -64,6 +66,8 @@ function Photo({ src, alt, className = "", sizes, eager = false }: { src: Static
   );
 }
 
+export const metadata: Metadata = { alternates: { canonical: "/" } };
+
 const H2 = "text-3xl font-extrabold tracking-[-0.03em] sm:text-[2.6rem] sm:leading-[1.1]";
 
 export default async function Home() {
@@ -85,8 +89,30 @@ export default async function Home() {
   const rating = ratingAgg._avg.rating ?? 5;
   const lead = teachers[0];
 
+  const ld = {
+    "@context": "https://schema.org",
+    "@graph": [
+      ORGANIZATION_LD,
+      {
+        "@type": "WebSite",
+        "@id": `${SITE_URL}/#sitio`,
+        url: SITE_URL,
+        name: "AulaLive",
+        inLanguage: "es-PY",
+        publisher: { "@id": ORGANIZATION_LD["@id"] },
+        potentialAction: { "@type": "SearchAction", target: { "@type": "EntryPoint", urlTemplate: `${SITE_URL}/profesores?q={search_term_string}` }, "query-input": "required name=search_term_string" },
+      },
+      {
+        "@type": "OfferCatalog",
+        name: "Clases particulares online",
+        itemListElement: subjects.map((s) => ({ "@type": "Offer", itemOffered: { "@type": "Course", name: `Clases de ${s.name} online`, description: s.description, url: abs(`/materias/${s.slug}`), provider: { "@id": ORGANIZATION_LD["@id"] } } })),
+      },
+    ],
+  };
+
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(ld) }} />
       {/* ───────── HERO ───────── */}
       <section className="relative overflow-hidden bg-navy-900 text-white">
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(60rem_40rem_at_85%_10%,#2639cc_0%,transparent_60%),radial-gradient(40rem_30rem_at_0%_100%,#1b2780_0%,transparent_70%)]" />
@@ -112,7 +138,7 @@ export default async function Home() {
             <div className="mt-5 flex flex-wrap items-center gap-2 text-sm">
               <span className="text-brand-200">Lo más buscado:</span>
               {POPULAR.map(([label, slug]) => (
-                <Link key={label} href={`/profesores?materia=${slug}`} className="rounded-full bg-white/10 px-3 py-1 font-medium text-white ring-1 ring-white/15 transition hover:bg-white/20">
+                <Link key={label} href={`/materias/${slug}`} className="rounded-full bg-white/10 px-3 py-1 font-medium text-white ring-1 ring-white/15 transition hover:bg-white/20">
                   {label}
                 </Link>
               ))}
@@ -239,7 +265,7 @@ export default async function Home() {
           </div>
           <div className="mt-10 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
             {subjects.map((s) => (
-              <Link key={s.id} href={`/profesores?materia=${s.slug}`} className="group relative aspect-[4/5] overflow-hidden rounded-3xl bg-navy-900 sm:aspect-[5/6]">
+              <Link key={s.id} href={`/materias/${s.slug}`} className="group relative aspect-[4/5] overflow-hidden rounded-3xl bg-navy-900 sm:aspect-[5/6]">
                 <Photo src={subjectPhoto(s.slug)} alt="" sizes="(min-width:1024px) 22vw, 45vw" className="transition duration-500 group-hover:scale-105" />
                 <div className="absolute inset-0 bg-gradient-to-t from-navy-950/90 via-navy-950/25 to-transparent" />
                 <span className="absolute left-3 top-3 flex h-11 w-11 items-center justify-center rounded-2xl bg-white shadow-lg sm:left-4 sm:top-4" style={{ color: s.color }}>

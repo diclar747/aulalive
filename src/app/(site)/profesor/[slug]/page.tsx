@@ -9,22 +9,49 @@ import { fmtDate, fmtDateTime, gs } from "@/lib/format";
 import { Avatar, Stars, SubjectIcon } from "@/components/ui";
 import { BookingWidget } from "@/components/booking-widget";
 import { toggleFavorite } from "@/app/actions/booking";
+import { cache } from "react";
+import { abs, ldJson, ORGANIZATION_LD, OG_BASE, joinEs } from "@/lib/seo";
 
-async function load(slug: string) {
-  return db.teacherProfile.findUnique({
+const load = cache(async (slug: string) =>
+  db.teacherProfile.findUnique({
     where: { slug },
     include: {
       user: true,
       services: { where: { active: true }, include: { subject: true }, orderBy: { price: "asc" } },
       reviews: { include: { student: true }, orderBy: { createdAt: "desc" }, take: 8 },
-      subjects: { where: { active: true }, orderBy: { sortOrder: "asc" }, select: { id: true, name: true } },
+      subjects: { where: { active: true }, orderBy: { sortOrder: "asc" }, select: { id: true, name: true, slug: true } },
     },
-  });
-}
+  }),
+);
 
 export async function generateMetadata(props: PageProps<"/profesor/[slug]">): Promise<Metadata> {
   const t = await load((await props.params).slug);
-  return { title: t ? `${t.user.name} — ${t.headline}` : "Profesor" };
+  if (!t || t.status !== "APPROVED") return { title: "Profesor", robots: { index: false, follow: false } };
+  const names = [...new Set([...t.subjects.map((s) => s.name), ...t.services.map((s) => s.subject.name)])];
+  const min = t.services.length ? Math.min(...t.services.map((s) => s.price)) : null;
+  const what = names.length ? joinEs(names.slice(0, 3)) : "clases particulares";
+  const title = `${t.user.name} — Profesor de ${what} online${t.city ? ` en ${t.city}` : ""}`;
+  const description = [
+    `${t.user.name}: ${t.headline}.`,
+    `Clases particulares de ${what} online y en vivo${min ? ` desde ${gs(min)}` : ""}.`,
+    t.ratingCount ? `★ ${t.ratingAvg.toFixed(1)} (${t.ratingCount} reseñas).` : "",
+    t.experienceYears ? `${t.experienceYears} años de experiencia.` : "",
+    "Reservá tu horario en AulaLive.",
+  ].filter(Boolean).join(" ").slice(0, 300);
+  return {
+    title,
+    description,
+    keywords: [...names.flatMap((n) => [`profesor de ${n.toLowerCase()}`, `clases de ${n.toLowerCase()} online`]), t.user.name, `profesor particular ${t.city || "Paraguay"}`, "clases particulares online Paraguay"],
+    alternates: { canonical: `/profesor/${t.slug}` },
+    openGraph: {
+      ...OG_BASE,
+      type: "profile",
+      url: `/profesor/${t.slug}`,
+      title,
+      description,
+      ...(t.user.avatarUrl ? { images: [{ url: t.user.avatarUrl, alt: `Foto de ${t.user.name}` }] } : {}),
+    },
+  };
 }
 
 export default async function TeacherProfilePage(props: PageProps<"/profesor/[slug]">) {
@@ -50,8 +77,59 @@ export default async function TeacherProfilePage(props: PageProps<"/profesor/[sl
   const fav = user?.role === "STUDENT" ? await db.favorite.findUnique({ where: { userId_teacherId: { userId: user.id, teacherId: t.id } } }) : null;
   const subjects = [...new Map(t.services.map((s) => [s.subject.id, s.subject])).values()];
 
+  const url = abs(`/profesor/${t.slug}`);
+  const ld = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "ProfilePage",
+        "@id": url,
+        url,
+        name: `${t.user.name} — ${t.headline}`,
+        dateModified: t.updatedAt.toISOString(),
+        mainEntity: { "@id": `${url}#persona` },
+        breadcrumb: {
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            { "@type": "ListItem", position: 1, name: "Inicio", item: abs("/") },
+            { "@type": "ListItem", position: 2, name: "Profesores", item: abs("/profesores") },
+            { "@type": "ListItem", position: 3, name: t.user.name, item: url },
+          ],
+        },
+      },
+      {
+        "@type": "Person",
+        "@id": `${url}#persona`,
+        name: t.user.name,
+        jobTitle: `Profesor de ${joinEs(subjects.map((x) => x.name)) || "clases particulares"}`,
+        description: t.bio || t.headline,
+        ...(t.user.avatarUrl ? { image: t.user.avatarUrl.startsWith("http") ? t.user.avatarUrl : abs(t.user.avatarUrl) } : {}),
+        ...(t.city ? { address: { "@type": "PostalAddress", addressLocality: t.city, addressCountry: "PY" } } : {}),
+        knowsAbout: [...new Set([...t.subjects.map((x) => x.name), ...subjects.map((x) => x.name)])],
+        knowsLanguage: t.languages.split(/,|\/| y /).map((x) => x.trim()).filter(Boolean),
+        ...(t.education ? { alumniOf: t.education } : {}),
+        worksFor: { "@id": ORGANIZATION_LD["@id"] },
+        makesOffer: t.services.map((s) => ({
+          "@type": "Offer",
+          price: s.price,
+          priceCurrency: "PYG",
+          availability: "https://schema.org/InStock",
+          url,
+          itemOffered: {
+            "@type": "Service",
+            name: s.title,
+            serviceType: `Clases de ${s.subject.name} online`,
+            areaServed: { "@type": "Country", name: "Paraguay" },
+            provider: { "@id": `${url}#persona` },
+          },
+        })),
+      },
+    ],
+  };
+
   return (
     <div className="bg-surface">
+      {t.status === "APPROVED" && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(ld) }} />}
       {t.status !== "APPROVED" && <p className="bg-amber-100 px-4 py-2 text-center text-sm font-medium text-amber-800">Vista previa: este perfil todavía no es público (estado: {t.status}).</p>}
       <div className="bg-gradient-to-br from-navy-900 via-brand-900 to-brand-700 text-white">
         <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-10 sm:px-6 md:flex-row md:items-center">
@@ -86,7 +164,7 @@ export default async function TeacherProfilePage(props: PageProps<"/profesor/[sl
             {t.subjects.length > 0 && (
               <div className="mt-4 flex flex-wrap gap-2">
                 {t.subjects.map((x) => (
-                  <span key={x.id} className="rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700">{x.name}</span>
+                  <Link key={x.id} href={`/materias/${x.slug}`} className="rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700 hover:bg-brand-100">{x.name}</Link>
                 ))}
               </div>
             )}

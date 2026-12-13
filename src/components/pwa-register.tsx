@@ -2,12 +2,13 @@
 
 import { useEffect } from "react";
 
-/** Registra el service worker (solo en producción y en conexiones seguras). */
+/** Registra el service worker (conexiones seguras). En desarrollo no guarda caché, solo recibe notificaciones push. */
 export function PwaRegister() {
   useEffect(() => {
-    if (process.env.NODE_ENV !== "production" || !("serviceWorker" in navigator) || !window.isSecureContext) return;
-    navigator.serviceWorker.register("/sw.js", { scope: "/", updateViaCache: "none" }).catch(() => {
-      // Sin service worker el sitio funciona igual; solo no se puede usar sin conexión.
+    if (!("serviceWorker" in navigator) || !window.isSecureContext) return;
+    const url = process.env.NODE_ENV === "production" ? "/sw.js" : "/sw.js?dev=1";
+    navigator.serviceWorker.register(url, { scope: "/", updateViaCache: "none" }).catch(() => {
+      // Sin service worker el sitio funciona igual; solo no hay modo sin conexión ni notificaciones push.
     });
   }, []);
   return null;
