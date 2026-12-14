@@ -1,43 +1,33 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { cookies } from "next/headers";
 import { Bell, LogOut } from "lucide-react";
 import { db } from "@/lib/db";
 import { ROLE_LABEL, type SessionUser } from "@/lib/auth";
 import { logoutAction } from "@/app/actions/auth";
 import { Avatar, Logo } from "./ui";
-import { MobileTabBar, PanelNav, type NavItem } from "./panel-nav";
+import { MobileTabBar, type NavItem } from "./panel-nav";
+import { PanelSidebar } from "./panel-sidebar";
 import { WhatsAppButton } from "./whatsapp-button";
 import { InstallPrompt } from "./install-prompt";
 import { PushPrompt } from "./push-prompt";
 import { vapidPublicKey } from "@/lib/push";
 
 export async function PanelShell({ user, nav, children }: { user: SessionUser; nav: NavItem[]; children: ReactNode }) {
-  const [unread, publicKey] = await Promise.all([
+  const [unread, publicKey, jar] = await Promise.all([
     db.notification.count({ where: { userId: user.id, readAt: null } }),
     vapidPublicKey().catch(() => null),
+    cookies(),
   ]);
+  // Misma cookie que escribe PanelSidebar (aulalive_sidebar=1 → menú minimizado).
+  const collapsed = jar.get("aulalive_sidebar")?.value === "1";
   const pushRole = user.role === "STUDENT" ? "STUDENT" : user.role === "TEACHER" ? "TEACHER" : "STAFF";
   return (
     <div className="flex min-h-screen bg-surface">
       <WhatsAppButton raised />
       <InstallPrompt raised />
       {publicKey && <PushPrompt publicKey={publicKey} role={pushRole} />}
-      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col bg-navy-900 px-4 py-5 lg:flex">
-        <Logo dark className="px-2" />
-        <div className="mt-7 flex flex-col items-center text-center">
-          <Avatar name={user.name} src={user.avatarUrl} size={64} className="ring-4 ring-white/10" />
-          <p className="mt-3 text-sm font-semibold text-white">{user.name}</p>
-          <p className="text-xs text-slate-400">{ROLE_LABEL[user.role]}</p>
-        </div>
-        <div className="mt-6 flex-1 overflow-y-auto">
-          <PanelNav items={nav} />
-        </div>
-        <form action={logoutAction}>
-          <button className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-400 hover:bg-white/5 hover:text-white">
-            <LogOut className="h-4.5 w-4.5" /> Cerrar sesión
-          </button>
-        </form>
-      </aside>
+      <PanelSidebar name={user.name} avatarUrl={user.avatarUrl} roleLabel={ROLE_LABEL[user.role]} nav={nav} initialCollapsed={collapsed} />
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-20 flex items-center justify-between gap-4 border-b border-slate-200/70 bg-white/80 px-4 py-3 backdrop-blur lg:px-8">
           <div className="lg:hidden"><Logo /></div>

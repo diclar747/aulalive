@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { logoutAction } from "@/app/actions/auth";
@@ -21,7 +21,7 @@ function isActive(path: string, it: NavItem) {
   return it.exact ? path === it.href : path === it.href || path.startsWith(it.href + "/");
 }
 
-export function PanelNav({ items }: { items: NavItem[] }) {
+export function PanelNav({ items, collapsed = false }: { items: NavItem[]; collapsed?: boolean }) {
   const path = usePathname();
   return (
     <nav className="flex flex-col gap-1">
@@ -32,16 +32,30 @@ export function PanelNav({ items }: { items: NavItem[] }) {
           <Link
             key={it.href}
             href={it.href}
-            className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${
+            aria-label={collapsed ? it.label : undefined}
+            aria-current={active ? "page" : undefined}
+            className={`group relative flex items-center gap-3 rounded-xl py-2.5 text-sm font-medium transition ${collapsed ? "justify-center px-0" : "px-3"} ${
               active ? "bg-brand-gradient text-white shadow-lg shadow-brand-900/30" : "text-slate-300 hover:bg-white/5 hover:text-white"
             }`}
           >
-            <I className="h-4.5 w-4.5" />
-            {it.label}
+            <I className="h-[18px] w-[18px] shrink-0" />
+            {collapsed ? <NavTip>{it.label}</NavTip> : it.label}
           </Link>
         );
       })}
     </nav>
+  );
+}
+
+/** Etiqueta flotante que aparece al pasar el mouse sobre un ícono del menú minimizado. */
+export function NavTip({ children }: { children: ReactNode }) {
+  return (
+    <span
+      role="tooltip"
+      className="pointer-events-none absolute left-full top-1/2 z-50 ml-3 -translate-y-1/2 translate-x-1 whitespace-nowrap rounded-lg bg-navy-950 px-2.5 py-1.5 text-xs font-semibold text-white opacity-0 shadow-xl ring-1 ring-white/10 transition group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100"
+    >
+      {children}
+    </span>
   );
 }
 

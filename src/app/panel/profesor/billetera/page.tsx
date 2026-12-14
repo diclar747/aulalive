@@ -98,7 +98,7 @@ export default async function TeacherWalletPage() {
                 Mínimo {gs(settings.minWithdrawal)} · Máximo {gs(balances.available)} (tu saldo disponible)
               </p>
             </div>
-            <SubmitButton className="btn btn-primary w-full" pendingText="Enviando solicitud…">
+            <SubmitButton className="btn btn-primary w-full disabled:cursor-not-allowed disabled:opacity-50" pendingText="Enviando solicitud…" disabled={!canWithdraw}>
               <Send className="h-4 w-4" /> Solicitar retiro
             </SubmitButton>
             {!canWithdraw && (

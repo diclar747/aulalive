@@ -220,7 +220,7 @@ export default async function TeacherProfilePage(props: PageProps<"/profesor/[sl
             </section>
           )}
 
-          <section className="card p-6">
+          <section id="resenas" className="card scroll-mt-24 p-6">
             <h2 className="text-lg font-bold text-navy-900">Reseñas de alumnos</h2>
             {t.reviews.length === 0 && <p className="mt-2 text-sm text-slate-500">Todavía no hay reseñas.</p>}
             <div className="mt-4 space-y-4">

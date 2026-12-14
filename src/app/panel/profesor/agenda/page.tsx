@@ -131,6 +131,7 @@ export default async function TeacherAgendaPage() {
             <label className="flex items-center gap-2 text-sm font-medium text-slate-700 sm:col-span-2">
               <input type="checkbox" name="fullDay" className="h-4 w-4 accent-brand-600" /> Todo el día (ignora las horas)
             </label>
+            <p className="-mt-2 text-xs text-slate-500 sm:col-span-2">Si elegís varios días con horario, se bloquea esa franja en cada día (por ejemplo, de lunes a viernes de 08:00 a 12:00).</p>
             <div className="sm:col-span-2">
               <label className="label" htmlFor="ex-reason">Motivo (opcional, privado)</label>
               <input id="ex-reason" name="reason" maxLength={200} className="input" placeholder="Ej.: Vacaciones de invierno" />

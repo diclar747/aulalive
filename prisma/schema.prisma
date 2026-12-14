@@ -240,6 +240,8 @@ model Booking {
   startedAt          DateTime?
   /// Cuándo se envió el recordatorio de "tu clase empieza en 10 minutos"
   reminderSentAt     DateTime?
+  finalizeReminderAt DateTime? // aviso al profesor: la clase terminó y falta finalizarla
+  minSeatsAlertAt    DateTime? // aviso al profesor: la grupal cerró inscripción sin el mínimo
   completedAt        DateTime?
   releaseAt          DateTime?
   fundsReleasedAt    DateTime?

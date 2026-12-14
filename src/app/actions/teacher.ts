@@ -7,7 +7,7 @@ import { db } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { audit, notify } from "@/lib/audit";
 import { lockKey, postJournal, teacherBalances } from "@/lib/ledger";
-import { BookingError, cancelBooking, completeBooking } from "@/lib/bookings";
+import { BookingError, cancelBooking, completeBooking, expireStaleHolds } from "@/lib/bookings";
 import { getSettings } from "@/lib/settings";
 import { gs, WEEKDAYS, minutesToHHMM, fmtDateTime } from "@/lib/format";
 import { zonedToUtc } from "@/lib/time";
@@ -372,34 +372,55 @@ export async function addExceptionAction(_: FormState, fd: FormData): Promise<Fo
   const fullDay = str(fd, "fullDay") === "on";
   const reason = str(fd, "reason").trim().slice(0, 200);
 
-  let startAt: Date;
-  let endAt: Date;
+  // Con "Todo el día" el rango es continuo; con horario, se bloquea esa franja en cada día del rango.
+  const ranges: { startAt: Date; endAt: Date }[] = [];
   if (fullDay) {
-    startAt = zonedToUtc(from.y, from.m, from.d, 0);
-    endAt = zonedToUtc(to.y, to.m, to.d, 1440);
+    ranges.push({ startAt: zonedToUtc(from.y, from.m, from.d, 0), endAt: zonedToUtc(to.y, to.m, to.d, 1440) });
   } else {
     const s = parseMinutes(str(fd, "start"));
     const eRaw = str(fd, "end");
     const e = eRaw === "00:00" || eRaw === "24:00" ? 1440 : parseMinutes(eRaw);
     if (s === null || e === null) return { error: "Indicá el horario a bloquear o marcá “Todo el día”." };
-    startAt = zonedToUtc(from.y, from.m, from.d, s);
-    endAt = zonedToUtc(to.y, to.m, to.d, e);
+    if (s >= e) return { error: "La hora de inicio del bloqueo debe ser anterior a la de fin." };
+    const first = Date.UTC(from.y, from.m - 1, from.d);
+    const last = Date.UTC(to.y, to.m - 1, to.d);
+    for (let t = first; t <= last && ranges.length <= 91; t += 86400_000) {
+      const d = new Date(t);
+      ranges.push({
+        startAt: zonedToUtc(d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate(), s),
+        endAt: zonedToUtc(d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate(), e),
+      });
+    }
   }
-  if (startAt >= endAt) return { error: "El inicio del bloqueo debe ser anterior al fin." };
-  if (endAt <= new Date()) return { error: "El período a bloquear ya pasó." };
+  if (ranges.length === 0 || ranges[0].startAt >= ranges[ranges.length - 1].endAt) return { error: "La fecha de inicio del bloqueo debe ser anterior a la de fin." };
+  const startAt = ranges[0].startAt;
+  const endAt = ranges[ranges.length - 1].endAt;
   if (endAt.getTime() - startAt.getTime() > 90 * 86400_000) return { error: "Podés bloquear como máximo 90 días seguidos." };
+  const now = new Date();
+  const future = ranges.filter((r) => r.endAt > now);
+  if (future.length === 0) return { error: "El período a bloquear ya pasó." };
 
-  const row = await db.availabilityException.create({ data: { teacherId: teacher.id, startAt, endAt, reason } });
-  await audit(user.id, "teacher.exception.add", "availabilityException", row.id, { startAt: startAt.toISOString(), endAt: endAt.toISOString(), reason });
+  await db.availabilityException.createMany({ data: future.map((r) => ({ teacherId: teacher.id, startAt: r.startAt, endAt: r.endAt, reason })) });
+  await audit(user.id, "teacher.exception.add", "availabilityException", teacher.id, {
+    startAt: startAt.toISOString(), endAt: endAt.toISOString(), days: future.length, fullDay, reason,
+  });
   const conflicts = await db.booking.count({
-    where: { teacherId: teacher.id, status: { in: [...ACTIVE_BOOKING] }, startAt: { lt: endAt }, endAt: { gt: startAt } },
+    where: {
+      teacherId: teacher.id,
+      OR: [
+        { status: { in: ["CONFIRMED", "IN_PROGRESS"] } },
+        { status: "PENDING_PAYMENT", holdExpiresAt: { gt: now } },
+      ],
+      AND: [{ OR: future.map((r) => ({ startAt: { lt: r.endAt }, endAt: { gt: r.startAt } })) }],
+    },
   });
   refresh(teacher.slug);
+  const what = future.length > 1 ? `${future.length} bloqueos guardados (uno por día)` : "Bloqueo guardado";
   return {
     ok:
       conflicts > 0
-        ? `Bloqueo guardado. Atención: tenés ${conflicts} clase(s) ya reservada(s) en ese período; cancelalas desde “Mis clases” si no podés darlas.`
-        : "Bloqueo guardado. No se ofrecerán horarios en ese período.",
+        ? `${what}. Atención: tenés ${conflicts} clase(s) ya reservada(s) en ese período; cancelalas desde “Mis clases” si no podés darlas.`
+        : `${what}. No se ofrecerán horarios en ese período.`,
   };
 }
 
@@ -443,6 +464,7 @@ export async function scheduleGroupClassAction(_: FormState, fd: FormData): Prom
   try {
     const booking = await db.$transaction(async (tx) => {
       await lockKey(tx, `teacher:${teacher.id}`);
+      await expireStaleHolds(tx);
       const overlap = await tx.booking.findFirst({
         where: { teacherId: teacher.id, status: { in: [...ACTIVE_BOOKING] }, startAt: { lt: endAt }, endAt: { gt: startAt } },
         select: { title: true, startAt: true },
