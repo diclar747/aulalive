@@ -12,6 +12,12 @@ import { joinGroupClass, toggleFavorite } from "@/app/actions/booking";
 import { ActionForm, SubmitButton } from "@/components/form";
 import { ModalityCompare } from "@/components/modality-compare";
 import { CLASS_MINUTES, GROUP_DISCOUNT_PCT } from "@/lib/pricing";
+import { isConsultation } from "@/lib/areas";
+
+/** Un perfil es "profesional" (consultas) cuando todas sus áreas son de consultas. */
+function consultOnly(categories: string[]) {
+  return categories.length > 0 && categories.every(isConsultation);
+}
 import { cache } from "react";
 import { abs, ldJson, ORGANIZATION_LD, OG_BASE, joinEs } from "@/lib/seo";
 
@@ -22,7 +28,7 @@ const load = cache(async (slug: string) =>
       user: true,
       services: { where: { active: true }, include: { subject: true }, orderBy: { price: "asc" } },
       reviews: { include: { student: true }, orderBy: { createdAt: "desc" }, take: 8 },
-      subjects: { where: { active: true }, orderBy: { sortOrder: "asc" }, select: { id: true, name: true, slug: true } },
+      subjects: { where: { active: true }, orderBy: { sortOrder: "asc" }, select: { id: true, name: true, slug: true, category: true } },
     },
   }),
 );
@@ -33,7 +39,8 @@ export async function generateMetadata(props: PageProps<"/profesor/[slug]">): Pr
   const names = [...new Set([...t.subjects.map((s) => s.name), ...t.services.map((s) => s.subject.name)])];
   const min = t.services.length ? Math.min(...t.services.map((s) => s.price)) : null;
   const what = names.length ? joinEs(names.slice(0, 3)) : "clases particulares";
-  const title = `${t.user.name} — Profesor de ${what} online${t.city ? ` en ${t.city}` : ""}`;
+  const pro = consultOnly([...t.subjects.map((x) => x.category), ...t.services.map((x) => x.subject.category)]);
+  const title = `${t.user.name} — ${pro ? "Consultas de" : "Profesor de"} ${what} online${t.city ? ` en ${t.city}` : ""}`;
   const description = [
     `${t.user.name}: ${t.headline}.`,
     `Clases particulares de ${what} online y en vivo${min ? ` desde ${gs(min)}` : ""}.`,
@@ -80,6 +87,7 @@ export default async function TeacherProfilePage(props: PageProps<"/profesor/[sl
   });
   const fav = user?.role === "STUDENT" ? await db.favorite.findUnique({ where: { userId_teacherId: { userId: user.id, teacherId: t.id } } }) : null;
   const subjects = [...new Map(t.services.map((s) => [s.subject.id, s.subject])).values()];
+  const consult = consultOnly([...t.subjects.map((x) => x.category), ...subjects.map((x) => x.category)]);
 
   const url = abs(`/profesor/${t.slug}`);
   const ld = {
@@ -105,7 +113,7 @@ export default async function TeacherProfilePage(props: PageProps<"/profesor/[sl
         "@type": "Person",
         "@id": `${url}#persona`,
         name: t.user.name,
-        jobTitle: `Profesor de ${joinEs(subjects.map((x) => x.name)) || "clases particulares"}`,
+        jobTitle: `${consult ? "Profesional de" : "Profesor de"} ${joinEs(subjects.map((x) => x.name)) || "clases particulares"}`,
         description: t.bio || t.headline,
         ...(t.user.avatarUrl ? { image: t.user.avatarUrl.startsWith("http") ? t.user.avatarUrl : abs(t.user.avatarUrl) } : {}),
         ...(t.city ? { address: { "@type": "PostalAddress", addressLocality: t.city, addressCountry: "PY" } } : {}),
@@ -190,7 +198,7 @@ export default async function TeacherProfilePage(props: PageProps<"/profesor/[sl
           </section>
 
           <section className="card p-6">
-            <h2 className="text-lg font-bold text-navy-900">Clases y tarifas</h2>
+            <h2 className="text-lg font-bold text-navy-900">{consult ? "Consultas y tarifas" : "Clases y tarifas"}</h2>
             <div className="mt-4 divide-y divide-slate-100">
               {t.services.map((s) => (
                 <div key={s.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
@@ -259,18 +267,20 @@ export default async function TeacherProfilePage(props: PageProps<"/profesor/[sl
 
         <aside id="reservar" className="scroll-mt-20 lg:sticky lg:top-20 lg:h-fit">
           <div className="card p-6">
-            <h2 className="text-lg font-bold text-navy-900">Reservá tu clase</h2>
-            <p className="mb-4 text-xs text-slate-500">Clase en vivo en el aula virtual de AulaLive</p>
+            <h2 className="text-lg font-bold text-navy-900">{consult ? "Reservá tu consulta" : "Reservá tu clase"}</h2>
+            <p className="mb-4 text-xs text-slate-500">{consult ? "Consulta privada de 50 minutos por videollamada en AulaLive" : "Clase en vivo en el aula virtual de AulaLive"}</p>
             {user && user.role !== "STUDENT" ? (
               <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-700">Ingresá con una cuenta de alumno para reservar.</p>
             ) : (
               <BookingWidget services={withSlots} back={`/profesor/${slug}`} />
             )}
           </div>
-          <div className="card mt-4 p-5">
-            <h2 className="mb-3 text-sm font-bold text-navy-900">¿Individual o grupal?</h2>
-            <ModalityCompare compact />
-          </div>
+          {!consult && (
+            <div className="card mt-4 p-5">
+              <h2 className="mb-3 text-sm font-bold text-navy-900">¿Individual o grupal?</h2>
+              <ModalityCompare compact />
+            </div>
+          )}
         </aside>
       </div>
 

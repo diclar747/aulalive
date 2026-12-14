@@ -1,7 +1,8 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import {
-  Atom, BookOpen, Calculator, Code2, FlaskConical, Globe2, Music, Palette, Sigma, Dna, Landmark, PenTool, type LucideIcon,
+  Atom, BookOpen, Calculator, Code2, FlaskConical, Globe2, Music, Palette, Sigma, Dna, Landmark, PenTool, Brain, Heart, HeartHandshake,
+  House, Scale, Gavel, Baby, Briefcase, Rocket, TrendingUp, Building, ChefHat, CakeSlice, Sandwich, Sparkles, Brush, type LucideIcon,
 } from "lucide-react";
 import { initials } from "@/lib/format";
 
@@ -70,6 +71,22 @@ const SUBJECT_ICONS: Record<string, LucideIcon> = {
   landmark: Landmark,
   pen: PenTool,
   book: BookOpen,
+  brain: Brain,
+  heart: Heart,
+  "heart-handshake": HeartHandshake,
+  house: House,
+  scale: Scale,
+  gavel: Gavel,
+  baby: Baby,
+  briefcase: Briefcase,
+  rocket: Rocket,
+  trending: TrendingUp,
+  building: Building,
+  chef: ChefHat,
+  cake: CakeSlice,
+  sandwich: Sandwich,
+  sparkles: Sparkles,
+  brush: Brush,
 };
 
 export function SubjectIcon({ icon, className = "h-5 w-5" }: { icon: string; className?: string }) {

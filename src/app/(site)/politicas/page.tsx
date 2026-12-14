@@ -7,7 +7,7 @@ import { getSettings } from "@/lib/settings";
 import { BREAK_MINUTES, CLASS_MINUTES, GROUP_DISCOUNT_PCT, MIN_CLASS_PRICE, MIN_GROUP_SEAT_PRICE } from "@/lib/pricing";
 
 const DESCRIPTION =
-  "Políticas del servicio de AulaLive: clases de 50 minutos, precios desde Gs. 30.000, clases grupales 50% más económicas, pago por adelantado, puntualidad, cancelaciones, reembolsos y comisión del profesor.";
+  "Políticas del servicio de AulaLive: clases y consultas de 50 minutos, precios desde Gs. 30.000, clases grupales 50% más económicas, pago por adelantado, puntualidad, cancelaciones, reembolsos y comisión del profesor.";
 
 export const metadata: Metadata = {
   title: "Políticas del servicio",
@@ -56,6 +56,22 @@ export default async function Page() {
         {GROUP_DISCOUNT_PCT}% más económica, pero la atención se reparte: cada alumno aprende de forma distinta, algunos van más lento y otros más avanzados. Es ideal
         para repasar, practicar o talleres. Si necesitás nivelarte o preparar un examen, te recomendamos la clase individual.
       </p>
+
+      <h2>Consultas con profesionales</h2>
+      <p>
+        Las consultas de psicología, pareja, noviazgo, familia, asesoría legal y negocios siguen las mismas reglas: duran {CLASS_MINUTES} minutos, se pagan por
+        adelantado y hay que ser puntual. Además:
+      </p>
+      <ul>
+        <li>Solo publicamos profesionales que nos envían su título y, cuando corresponde, su matrícula profesional.</li>
+        <li>La consulta es privada: no se graba y solo entran vos y el profesional (o tu pareja o familia, si la reservaron juntos).</li>
+        <li>
+          Las consultas de psicología y familia se basan en principios y valores. <b>No son un servicio de emergencias</b>: si vos o alguien cercano está en peligro,
+          llamá al 911 o acudí a la guardia del hospital más cercano.
+        </li>
+        <li>La consulta legal es orientación. Si necesitás que un abogado te represente en un juicio, ese servicio es aparte y no está incluido en la consulta.</li>
+        <li>En las consultas de negocios y finanzas te asesoran para que decidas mejor; las decisiones e inversiones finales son tuyas.</li>
+      </ul>
 
       <h2>4. Reservas y pago por adelantado</h2>
       <ul>

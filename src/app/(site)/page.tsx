@@ -23,11 +23,12 @@ import group from "@/assets/photos/group.jpg";
 import friends from "@/assets/photos/friends.jpg";
 import campus from "@/assets/photos/campus.jpg";
 import { subjectPhoto } from "@/lib/subject-photos";
+import { CONSULT_AREAS } from "@/lib/areas";
 
 export const dynamic = "force-dynamic";
 
 const POPULAR = [
-  ["Matemáticas", "matematicas"], ["Inglés", "ingles"], ["Física", "fisica"], ["Programación", "programacion"], ["Guitarra", "musica"],
+  ["Matemáticas", "matematicas"], ["Inglés", "ingles"], ["Psicología", "psicologia"], ["Programación", "programacion"], ["Cocina", "cocina"], ["Abogados", "consulta-legal"],
 ];
 
 const STEPS = [
@@ -262,7 +263,7 @@ export default async function Home() {
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="max-w-2xl">
               <h2 className={`${H2} text-navy-900`}>Todas las materias, con profes que las dominan</h2>
-              <p className="mt-3 text-lg text-slate-600">Desde apoyo escolar hasta ingreso a la universidad, idiomas, música y programación.</p>
+              <p className="mt-3 text-lg text-slate-600">Desde apoyo escolar hasta ingreso a la universidad, idiomas, música, programación, cocina, repostería y maquillaje.</p>
             </div>
             <Link href="/materias" className="btn btn-outline">Ver todas las materias <ArrowRight className="h-4 w-4" /></Link>
           </div>
@@ -282,6 +283,43 @@ export default async function Home() {
               </Link>
             ))}
           </div>
+        </div>
+      </section>
+
+      {/* ───────── CONSULTAS CON PROFESIONALES ───────── */}
+      <section className="bg-white py-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+          <div className="max-w-3xl">
+            <p className="text-sm font-bold text-brand-600">Consultas con profesionales</p>
+            <h2 className={`${H2} mt-2 text-navy-900`}>¿Necesitás ayuda o un consejo profesional?</h2>
+            <p className="mt-3 text-lg text-slate-600">
+              Además de clases, en AulaLive podés consultar en privado con psicólogos, orientadores de pareja y familia, abogados y asesores de negocios. Consultas de
+              {" "}{CLASS_MINUTES} minutos por videollamada, desde {gs(MIN_CLASS_PRICE)}.
+            </p>
+          </div>
+          <div className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-3">
+            {CONSULT_AREAS.map((a) => (
+              <Link
+                key={a.kind}
+                href={`/materias#${a.category.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-")}`}
+                className="group relative flex flex-col overflow-hidden rounded-3xl p-7 text-white shadow-xl shadow-navy-900/10 transition hover:-translate-y-1"
+                style={{ background: `linear-gradient(145deg, ${a.color} 0%, #0b1440 100%)` }}
+              >
+                <SubjectIcon icon={a.icon} className="absolute -bottom-8 -right-6 h-44 w-44 rotate-[-12deg] text-white/10" />
+                <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/15 ring-1 ring-white/20">
+                  <SubjectIcon icon={a.icon} className="h-6 w-6" />
+                </span>
+                <p className="mt-5 text-2xl font-extrabold tracking-tight">{a.title}</p>
+                <p className="mt-2 text-white/85">{a.text}</p>
+                <span className="relative mt-6 inline-flex items-center gap-1 text-sm font-semibold text-coral-300">
+                  Ver profesionales <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
+                </span>
+              </Link>
+            ))}
+          </div>
+          <p className="mt-6 text-sm text-slate-500">
+            ¿Sos psicólogo, abogado, administrador o asesor? <Link href="/registro-profesor" className="font-semibold text-brand-700 hover:underline">Registrate y ofrecé tus consultas</Link>.
+          </p>
         </div>
       </section>
 

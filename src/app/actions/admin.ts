@@ -433,7 +433,11 @@ export async function verifyBankAccountAction(_: FormState, fd: FormData): Promi
 
 // ───────────── Materias (SUPER_ADMIN | MODERATOR) ─────────────
 
-const SUBJECT_ICONS = ["calculator", "atom", "flask", "globe", "code", "music", "palette", "sigma", "dna", "landmark", "pen", "book"] as const;
+const SUBJECT_ICONS = [
+  "calculator", "atom", "flask", "globe", "code", "music", "palette", "sigma", "dna", "landmark", "pen", "book",
+  "brain", "heart", "heart-handshake", "house", "scale", "gavel", "baby", "briefcase", "rocket", "trending", "building",
+  "chef", "cake", "sandwich", "sparkles", "brush",
+] as const;
 
 const subjectSchema = z.object({
   id: z.union([uuid, z.literal("")]).optional(),

@@ -21,6 +21,22 @@ const ICONS: { value: string; label: string }[] = [
   { value: "landmark", label: "Historia" },
   { value: "pen", label: "Escritura" },
   { value: "book", label: "Libro" },
+  { value: "brain", label: "Psicología" },
+  { value: "heart", label: "Pareja" },
+  { value: "heart-handshake", label: "Noviazgo" },
+  { value: "house", label: "Familia" },
+  { value: "scale", label: "Balanza / leyes" },
+  { value: "gavel", label: "Martillo / justicia" },
+  { value: "baby", label: "Niñez" },
+  { value: "briefcase", label: "Maletín / trabajo" },
+  { value: "rocket", label: "Emprendimiento" },
+  { value: "trending", label: "Finanzas" },
+  { value: "building", label: "Empresa" },
+  { value: "chef", label: "Cocina" },
+  { value: "cake", label: "Repostería" },
+  { value: "sandwich", label: "Rotisería" },
+  { value: "sparkles", label: "Maquillaje" },
+  { value: "brush", label: "Belleza" },
 ];
 
 function SubjectFields({ s, categories }: { s?: Subject; categories: string[] }) {

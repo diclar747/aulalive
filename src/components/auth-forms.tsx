@@ -89,9 +89,12 @@ export function RegisterForm({ role, subjects = [] }: { role: "STUDENT" | "TEACH
       {role === "TEACHER" && subjects.length > 0 && (
         <div className="rounded-2xl bg-surface p-4">
           <p className="flex items-center gap-2 font-bold text-navy-900">
-            <GraduationCap className="h-5 w-5 text-brand-600" /> ¿Qué vas a enseñar?
+            <GraduationCap className="h-5 w-5 text-brand-600" /> ¿Qué vas a enseñar o consultar?
           </p>
-          <p className="mb-3 mt-0.5 text-xs text-slate-500">Elegí una o varias materias (hasta 10). Después podés cambiarlas desde tu perfil.</p>
+          <p className="mb-3 mt-0.5 text-xs text-slate-500">
+            Elegí una o varias áreas (hasta 10). Si sos psicólogo, abogado o asesor, elegí tu área en “Consultas”: te vamos a pedir tu título y matrícula. Después
+            podés cambiarlas desde tu perfil.
+          </p>
           <SubjectPicker subjects={subjects} />
         </div>
       )}

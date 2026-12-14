@@ -1,4 +1,5 @@
 /** Posicionamiento en buscadores (SEO) de AulaLive: dirección pública, palabras clave y textos por materia. */
+import { isConsultation } from "./areas";
 
 export const SITE_NAME = "AulaLive";
 
@@ -8,7 +9,7 @@ export const SITE_URL = (process.env.APP_URL || process.env.NEXT_PUBLIC_APP_URL 
 export const abs = (path = "/") => `${SITE_URL}${path.startsWith("/") ? path : `/${path}`}`;
 
 export const SITE_DESCRIPTION =
-  "Clases particulares online en vivo con profesores verificados de Paraguay: matemáticas, física, química, inglés, portugués, guaraní, programación, ingreso a la UNA y más. Reservá tu horario, pagá con QR o tarjeta en guaraníes y aprendé desde casa.";
+  "Clases particulares online en vivo con profesores verificados de Paraguay: matemáticas, inglés, programación, ingreso a la UNA, cocina, maquillaje y más. También consultas con psicólogos, abogados y asesores de negocios. Pagá con QR o tarjeta en guaraníes.";
 
 /** Ciudades principales: se usan en textos y palabras clave (las clases son online, para todo el país). */
 export const CITIES = [
@@ -26,6 +27,8 @@ export const BASE_KEYWORDS = [
   "curso de ingreso universitario Paraguay", "curso probatorio de ingreso CPI", "examen de ingreso Medicina UNA",
   "ingreso a Ingeniería FIUNA", "clases de matemáticas online", "clases de inglés online Paraguay", "clases de portugués Paraguay",
   "clases de guaraní online", "clases de programación Paraguay", "clases grupales online", "talleres online Paraguay",
+  "psicólogo online Paraguay", "terapia de pareja online", "abogado online Paraguay", "consulta legal online", "asesoría de negocios Paraguay",
+  "clases de cocina online", "clases de repostería online", "clases de maquillaje online",
   "trabajar como profesor online", "dar clases online Paraguay", "ganar dinero enseñando", "pago con QR guaraníes",
   "clases para colegio", "clases para universidad", "bachillerato Paraguay", "educación escolar básica", "AulaLive",
 ];
@@ -155,21 +158,118 @@ export const SUBJECT_SEO: Record<string, SubjectSeo> = {
     goals: ["CPI de la FIUNA", "Ingreso a Medicina (UNA, UNI, UNCA)", "Ingreso a Ciencias Económicas y Arquitectura", "Academia Militar y Policía"],
     keywords: ["curso de ingreso UNA", "preparación ingreso Medicina Paraguay", "CPI FIUNA", "curso probatorio de ingreso", "ingreso a Ingeniería UNA", "preparación examen de ingreso", "ingreso universitario online", "ingreso Academia Militar", "ingreso Policía Nacional curso"],
   },
+  // ───── Psicología y familia (consultas) ─────
+  psicologia: {
+    topics: ["Ansiedad y estrés", "Autoestima y seguridad personal", "Duelo y pérdidas", "Depresión y tristeza", "Decisiones y proyecto de vida", "Orientación para hombres y mujeres"],
+    goals: ["Consulta individual", "Momentos difíciles", "Crecer con principios y valores"],
+    keywords: ["psicólogo online Paraguay", "consulta psicológica online", "psicóloga online Asunción", "terapia online Paraguay", "psicólogo cristiano Paraguay", "ayuda psicológica online", "psicólogo con valores"],
+  },
+  "pareja-matrimonio": {
+    topics: ["Comunicación en la pareja", "Resolución de conflictos", "Confianza y perdón", "Crisis matrimonial", "Proyecto de vida en común", "Restaurar el matrimonio"],
+    goals: ["Matrimonios", "Parejas que conviven", "Consulta individual o en pareja"],
+    keywords: ["terapia de pareja online", "consejería matrimonial Paraguay", "orientación matrimonial online", "psicólogo de pareja Asunción", "crisis matrimonial ayuda", "consejería de pareja con valores"],
+  },
+  noviazgo: {
+    topics: ["Conocerse de verdad", "Relación sana y respeto", "Límites y valores en el noviazgo", "Preparación para el matrimonio", "Celos y confianza"],
+    goals: ["Novios", "Preparación prematrimonial", "Jóvenes"],
+    keywords: ["consejería de noviazgo", "preparación prematrimonial online", "orientación para novios", "noviazgo con valores", "curso prematrimonial Paraguay"],
+  },
+  familia: {
+    topics: ["Crianza y límites", "Relación entre padres e hijos", "Hijos adolescentes", "Convivencia familiar", "Familias ensambladas", "Comunicación en familia"],
+    goals: ["Padres y madres", "Familias", "Orientación con principios y valores"],
+    keywords: ["orientación familiar online", "terapia familiar Paraguay", "psicólogo familiar Asunción", "ayuda para padres", "problemas con hijos adolescentes"],
+  },
+  // ───── Asesoría legal (consultas) ─────
+  "consulta-legal": {
+    topics: ["Tus derechos ante una situación", "Contratos y alquileres", "Herencias y sucesiones", "Trámites y documentos", "Reclamos y deudas", "Qué pasos seguir"],
+    goals: ["Orientación legal rápida", "Antes de firmar", "Saber si necesitás un juicio"],
+    keywords: ["abogado online Paraguay", "consulta legal online", "consultar abogado Asunción", "asesoría jurídica online", "abogado por videollamada", "consulta con abogado precio"],
+  },
+  "derecho-familia": {
+    topics: ["Divorcio", "Asistencia alimentaria", "Régimen de convivencia y visitas", "Tenencia de los hijos", "Filiación y reconocimiento", "Bienes gananciales y sucesiones"],
+    goals: ["Divorcios", "Padres y madres", "Herencias"],
+    keywords: ["abogado de divorcio Paraguay", "cómo divorciarme en Paraguay", "asistencia alimentaria abogado", "abogado de familia Asunción", "tenencia de hijos Paraguay", "consulta divorcio online"],
+  },
+  "derecho-penal": {
+    topics: ["Cómo hacer una denuncia", "Derechos de la víctima", "Derechos del imputado", "Etapas del proceso penal", "Medidas cautelares"],
+    goals: ["Víctimas", "Personas imputadas y familiares", "Orientación urgente"],
+    keywords: ["abogado penalista Paraguay", "consulta abogado penal online", "cómo hacer una denuncia Paraguay", "derechos del imputado", "abogado penal Asunción"],
+  },
+  "ninez-adolescencia": {
+    topics: ["Derechos de niños, niñas y adolescentes", "Alimentos", "Guarda y tutela", "Adopción", "Régimen de relacionamiento", "Medidas de protección"],
+    goals: ["Padres, madres y abuelos", "Tutores", "Protección de menores"],
+    keywords: ["abogado de niñez y adolescencia", "derechos del niño Paraguay", "adopción en Paraguay abogado", "guarda de menores Paraguay", "Código de la Niñez y la Adolescencia consulta"],
+  },
+  "derecho-laboral": {
+    topics: ["Despido y liquidación", "Contratos de trabajo", "IPS y jubilación", "Horas extra y vacaciones", "Reclamos laborales"],
+    goals: ["Trabajadores", "Empleadores", "Antes de firmar un contrato"],
+    keywords: ["abogado laboral Paraguay", "cálculo de liquidación Paraguay", "despido injustificado consulta", "abogado laboralista Asunción", "derechos del trabajador Paraguay"],
+  },
+  // ───── Negocios y emprendimiento (consultas) ─────
+  emprendimiento: {
+    topics: ["Elegir el tipo de empresa (EAS, SA, SRL, unipersonal)", "RUC, facturación y permisos", "Plan de negocios", "Validar tu idea", "Primeros clientes"],
+    goals: ["Emprendedores", "Formalizar tu negocio", "Empezar con el pie derecho"],
+    keywords: ["cómo crear una empresa en Paraguay", "abrir una EAS Paraguay", "asesoría para emprendedores", "plan de negocios consulta", "formalizar mi negocio Paraguay"],
+  },
+  "asesoria-financiera": {
+    topics: ["Presupuesto y control de gastos", "Costos y precios", "Flujo de caja", "Financiamiento y créditos", "Finanzas personales y familiares"],
+    goals: ["Pymes y comercios", "Emprendedores", "Ordenar tus finanzas"],
+    keywords: ["asesor financiero Paraguay", "asesoría financiera online", "finanzas para pymes", "cómo calcular precios de venta", "flujo de caja consulta"],
+  },
+  administracion: {
+    topics: ["Organización y procesos", "Marketing y ventas", "Gestión de personal", "Estrategia y crecimiento", "Indicadores del negocio"],
+    goals: ["Dueños de negocio", "Gerentes y encargados", "Hacer crecer tu empresa"],
+    keywords: ["consultor de negocios Paraguay", "asesoría en administración de empresas", "consultoría pyme online", "marketing para mi negocio", "cómo hacer crecer mi negocio"],
+  },
+  // ───── Cocina y belleza (clases) ─────
+  cocina: {
+    topics: ["Técnicas básicas de cocina", "Comida paraguaya", "Cocina internacional", "Menús semanales", "Cocina saludable"],
+    goals: ["Principiantes", "Cocinar para la familia", "Emprender con comida"],
+    keywords: ["clases de cocina online", "curso de cocina Paraguay", "aprender a cocinar online", "comida paraguaya recetas clase", "curso de cocina en vivo"],
+  },
+  reposteria: {
+    topics: ["Tortas y bizcochuelos", "Postres", "Pastelería", "Decoración de tortas", "Costos para vender"],
+    goals: ["Principiantes", "Vender desde casa", "Ocasiones especiales"],
+    keywords: ["clases de repostería online", "curso de pastelería Paraguay", "decoración de tortas curso", "aprender a hacer postres", "repostería para vender"],
+  },
+  rotiseria: {
+    topics: ["Empanadas y chipas", "Milanesas y minutas", "Recetas en cantidad", "Costos y precios", "Cómo armar tu rotisería"],
+    goals: ["Emprender con comida", "Vender desde casa", "Rotiserías y cantinas"],
+    keywords: ["curso de rotisería", "recetas para vender comida", "cómo abrir una rotisería en Paraguay", "empanadas para vender curso", "emprender con comida Paraguay"],
+  },
+  maquillaje: {
+    topics: ["Maquillaje para el día a día", "Maquillaje social y de fiesta", "Maquillaje de novia", "Preparación de la piel", "Qué productos usar"],
+    goals: ["Para vos misma", "Maquilladoras que empiezan", "Eventos especiales"],
+    keywords: ["clases de maquillaje online", "curso de automaquillaje", "curso de maquillaje Paraguay", "maquillaje de novia curso", "qué maquillaje usar"],
+  },
+  "asesoria-belleza": {
+    topics: ["Rutina de cuidado de la piel", "Elección de productos", "Imagen personal", "Colorimetría", "Cuidado del cabello"],
+    goals: ["Cuidarte mejor", "Elegir productos a tu medida", "Imagen profesional"],
+    keywords: ["asesoría de belleza online", "rutina de skincare", "asesoría de imagen Paraguay", "qué productos usar para mi piel", "cuidado de la piel consulta"],
+  },
 };
 
 /** Datos de SEO de una materia, con un respaldo para materias nuevas que cargue la administración. */
-export function subjectSeo(s: { slug: string; name: string; description: string }): SubjectSeo {
+export function subjectSeo(s: { slug: string; name: string; description: string; category?: string }): SubjectSeo {
   const known = SUBJECT_SEO[s.slug];
   if (known) return known;
   const n = s.name.toLowerCase();
   return {
     topics: s.description.split(/,| y /).map((x) => x.trim().replace(/\.$/, "")).filter(Boolean).slice(0, 6),
-    keywords: [`clases de ${n} online`, `profesor de ${n} particular`, `clases de ${n} Paraguay`, `curso de ${n} en línea`],
+    keywords: s.category && isConsultation(s.category)
+      ? [`consulta de ${n} online`, `${n} online Paraguay`, `profesional de ${n} Paraguay`]
+      : [`clases de ${n} online`, `profesor de ${n} particular`, `clases de ${n} Paraguay`, `curso de ${n} en línea`],
   };
 }
 
-export function subjectKeywords(s: { slug: string; name: string; description: string }) {
+export function subjectKeywords(s: { slug: string; name: string; description: string; category?: string }) {
   const n = s.name.toLowerCase();
+  if (s.category && isConsultation(s.category)) {
+    return [...new Set([
+      ...subjectSeo(s).keywords,
+      `consulta de ${n} online`, `consulta de ${n} Paraguay`, `${n} Asunción`, `${n} Ciudad del Este`, `${n} Encarnación`, `${n} por videollamada`,
+    ])];
+  }
   return [...new Set([
     ...subjectSeo(s).keywords,
     `clases de ${n} online`, `clases de ${n} en vivo`, `clases particulares de ${n}`, `profesor de ${n} Paraguay`,

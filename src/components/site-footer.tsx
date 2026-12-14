@@ -2,6 +2,7 @@ import { WHATSAPP_DISPLAY, whatsappLink } from "./whatsapp-button";
 import Link from "next/link";
 import { Logo } from "./ui";
 import { db } from "@/lib/db";
+import { areaWords } from "@/lib/areas";
 
 function Social({ label, d }: { label: string; d: string }) {
   return (
@@ -12,7 +13,7 @@ function Social({ label, d }: { label: string; d: string }) {
 }
 
 export async function SiteFooter() {
-  const subjects = await db.subject.findMany({ where: { active: true }, orderBy: { sortOrder: "asc" }, select: { slug: true, name: true } }).catch(() => []);
+  const subjects = await db.subject.findMany({ where: { active: true }, orderBy: { sortOrder: "asc" }, select: { slug: true, name: true, category: true } }).catch(() => []);
   return (
     <footer className="mt-auto bg-navy-950 text-white">
       <div className="mx-auto grid grid-cols-1 max-w-7xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
@@ -59,10 +60,10 @@ export async function SiteFooter() {
       {subjects.length > 0 && (
         <div className="border-t border-white/10">
           <nav aria-label="Clases online por materia" className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
-            <p className="text-sm font-bold text-white">Clases particulares online en Paraguay</p>
+            <p className="text-sm font-bold text-white">Clases y consultas online en Paraguay</p>
             <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-xs text-brand-200">
               {subjects.map((s) => (
-                <li key={s.slug}><Link href={`/materias/${s.slug}`} className="hover:text-white">Clases de {s.name}</Link></li>
+                <li key={s.slug}><Link href={`/materias/${s.slug}`} className="hover:text-white">{areaWords(s.category).Plural} de {s.name}</Link></li>
               ))}
             </ul>
           </nav>

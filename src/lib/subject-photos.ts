@@ -35,3 +35,8 @@ const PHOTOS: Record<string, StaticImageData> = {
 export function subjectPhoto(slug: string): StaticImageData {
   return PHOTOS[slug] ?? general;
 }
+
+/** Foto propia de la materia, o undefined si todavía no tiene (para no repetir la foto general). */
+export function ownSubjectPhoto(slug: string): StaticImageData | undefined {
+  return PHOTOS[slug];
+}
