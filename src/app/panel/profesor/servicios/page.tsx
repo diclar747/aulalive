@@ -6,10 +6,10 @@ import { db } from "@/lib/db";
 import { getSettings } from "@/lib/settings";
 import { gs } from "@/lib/format";
 import { ActionForm, SubmitButton } from "@/components/form";
+import { ServicePriceFields } from "@/components/service-price-fields";
+import { CLASS_MINUTES, GROUP_DISCOUNT_PCT, MIN_CLASS_PRICE, individualFromGroup } from "@/lib/pricing";
 import { Badge, EmptyState, PageHeader, SubjectIcon } from "@/components/ui";
 import { saveServiceAction, toggleServiceAction } from "@/app/actions/teacher";
-
-const PRICE_UNIT_LABEL = { PER_CLASS: "por clase", PER_HOUR: "por hora", PER_PARTICIPANT: "por participante" } as const;
 
 export default async function TeacherServicesPage() {
   const user = await requireUser(["TEACHER"]);
@@ -31,7 +31,7 @@ export default async function TeacherServicesPage() {
 
   return (
     <div>
-      <PageHeader title="Servicios y tarifas" subtitle="Definí qué enseñás, cuánto dura cada clase y cuánto cobrás" />
+      <PageHeader title="Servicios y tarifas" subtitle={`Definí qué enseñás y cuánto cobrás por cada clase de ${CLASS_MINUTES} minutos`} />
 
       {!approved && (
         <div className="mb-6 flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-amber-900">
@@ -43,12 +43,28 @@ export default async function TeacherServicesPage() {
         </div>
       )}
 
-      <div className="mb-6 flex items-start gap-3 rounded-2xl border border-brand-100 bg-brand-50/60 p-4 text-sm text-brand-900">
-        <Info className="mt-0.5 h-5 w-5 shrink-0 text-brand-600" />
-        <p>
-          Recibís el <strong>{teacherPct}%</strong> de cada clase completada (comisión AulaLive {settings.commissionPct}%). Los cambios de precio aplican solo a
-          reservas nuevas: las clases ya reservadas conservan el precio con el que fueron pagadas.
-        </p>
+      <div className="mb-6 grid grid-cols-1 gap-3 lg:grid-cols-3">
+        <div className="flex items-start gap-3 rounded-2xl border border-brand-100 bg-brand-50/60 p-4 text-sm text-brand-900">
+          <Info className="mt-0.5 h-5 w-5 shrink-0 text-brand-600" />
+          <p>
+            Recibís el <strong>{teacherPct}%</strong> de cada clase completada; AulaLive retiene el {settings.commissionPct}% y a cambio te consigue alumnos, te
+            promociona, cobra por vos y te da el aula virtual. Precio mínimo: <strong>{gs(MIN_CLASS_PRICE)}</strong> por clase de {CLASS_MINUTES} minutos.
+          </p>
+        </div>
+        <div className="flex items-start gap-3 rounded-2xl border border-violet-100 bg-violet-50/60 p-4 text-sm text-violet-950">
+          <UserRound className="mt-0.5 h-5 w-5 shrink-0 text-violet-600" />
+          <p>
+            <strong>Individual:</strong> un alumno por turno. Es la más cara porque tu atención es 100% para esa persona, a su ritmo. Cuando alguien reserva,
+            ese horario deja de estar disponible.
+          </p>
+        </div>
+        <div className="flex items-start gap-3 rounded-2xl border border-sky-100 bg-sky-50/70 p-4 text-sm text-sky-950">
+          <Users className="mt-0.5 h-5 w-5 shrink-0 text-sky-600" />
+          <p>
+            <strong>Grupal:</strong> cada alumno paga el {100 - GROUP_DISCOUNT_PCT}% de tu precio individual, pero en el mismo turno de {CLASS_MINUTES} minutos
+            conectás a varios alumnos con un solo enlace: <strong>ganás más por hora</strong>. Programá las fechas en tu agenda.
+          </p>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
@@ -75,7 +91,7 @@ export default async function TeacherServicesPage() {
                   <p className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-500">
                     <span>{s.subject.name}</span>
                     <span>{s.level}</span>
-                    <span className="inline-flex items-center gap-1"><Clock className="h-3 w-3" /> {s.durationMin} min</span>
+                    <span className="inline-flex items-center gap-1"><Clock className="h-3 w-3" /> {CLASS_MINUTES} min</span>
                     <span className="inline-flex items-center gap-1"><Globe2 className="h-3 w-3" /> {s.language}</span>
                     <span>{s._count.bookings} reserva{s._count.bookings === 1 ? "" : "s"}</span>
                   </p>
@@ -83,7 +99,8 @@ export default async function TeacherServicesPage() {
                 </div>
                 <div className="text-right">
                   <p className="text-lg font-bold text-navy-900">{gs(s.price)}</p>
-                  <p className="text-xs text-slate-500">{PRICE_UNIT_LABEL[s.priceUnit]}</p>
+                  <p className="text-xs text-slate-500">{s.modality === "GROUP" ? "por alumno" : "por clase"}</p>
+                  {s.modality === "GROUP" && <p className="text-xs text-slate-400">Individual: {gs(individualFromGroup(s.price))}</p>}
                 </div>
               </div>
 
@@ -93,7 +110,7 @@ export default async function TeacherServicesPage() {
                     <Pencil className="h-4 w-4" /> Editar
                   </summary>
                   <div className="mt-4 rounded-2xl bg-slate-50 p-4">
-                    <ServiceForm service={s} subjects={subjects} mine={mine} />
+                    <ServiceForm service={s} subjects={subjects} mine={mine} teacherPct={teacherPct} />
                   </div>
                 </details>
                 <ActionForm action={toggleServiceAction}>
@@ -113,7 +130,7 @@ export default async function TeacherServicesPage() {
         <aside>
           <section className="card p-5">
             <h2 className="mb-4 flex items-center gap-2 text-lg font-bold text-navy-900"><Plus className="h-5 w-5 text-brand-600" /> Nuevo servicio</h2>
-            <ServiceForm subjects={subjects} mine={mine} compact />
+            <ServiceForm subjects={subjects} mine={mine} teacherPct={teacherPct} compact />
           </section>
         </aside>
       </div>
@@ -121,7 +138,7 @@ export default async function TeacherServicesPage() {
   );
 }
 
-function ServiceForm({ service, subjects, mine, compact = false }: { service?: TeacherService; subjects: Subject[]; mine: Set<string>; compact?: boolean }) {
+function ServiceForm({ service, subjects, mine, teacherPct, compact = false }: { service?: TeacherService; subjects: Subject[]; mine: Set<string>; teacherPct: number; compact?: boolean }) {
   const own = subjects.filter((s) => mine.has(s.id));
   const others = subjects.filter((s) => !mine.has(s.id));
   const p = service ? `edit-${service.id}` : "new";
@@ -158,40 +175,14 @@ function ServiceForm({ service, subjects, mine, compact = false }: { service?: T
         <label className="label" htmlFor={`${p}-language`}>Idioma</label>
         <input id={`${p}-language`} name="language" className="input" required defaultValue={service?.language ?? "Español"} />
       </div>
-      <div>
-        <label className="label" htmlFor={`${p}-duration`}>Duración</label>
-        <select id={`${p}-duration`} name="durationMin" className="input" defaultValue={String(service?.durationMin ?? 60)}>
-          {[30, 45, 60, 90].map((d) => <option key={d} value={d}>{d} minutos</option>)}
-        </select>
-      </div>
-      <div>
-        <label className="label" htmlFor={`${p}-modality`}>Modalidad</label>
-        <select id={`${p}-modality`} name="modality" className="input" defaultValue={service?.modality ?? "INDIVIDUAL"}>
-          <option value="INDIVIDUAL">Individual (1 a 1)</option>
-          <option value="GROUP">Grupal</option>
-        </select>
-      </div>
-      <div>
-        <label className="label" htmlFor={`${p}-priceUnit`}>Unidad de precio</label>
-        <select id={`${p}-priceUnit`} name="priceUnit" className="input" defaultValue={service?.priceUnit ?? "PER_CLASS"}>
-          <option value="PER_CLASS">Por clase</option>
-          <option value="PER_HOUR">Por hora</option>
-          <option value="PER_PARTICIPANT">Por participante (grupal)</option>
-        </select>
-      </div>
-      <div className="sm:col-span-2">
-        <label className="label" htmlFor={`${p}-price`}>Precio (Gs.)</label>
-        <input id={`${p}-price`} name="price" className="input" inputMode="numeric" required defaultValue={service?.price ?? ""} placeholder="150000" />
-        <p className="mt-1 text-xs text-slate-500">Monto entero en guaraníes, sin decimales. Las clases grupales siempre se cobran por participante.</p>
-      </div>
-      <div>
-        <label className="label" htmlFor={`${p}-min`}>Cupo mínimo (grupal)</label>
-        <input id={`${p}-min`} name="minSeats" type="number" min={1} max={50} className="input" defaultValue={service?.minSeats ?? 2} />
-      </div>
-      <div>
-        <label className="label" htmlFor={`${p}-max`}>Cupo máximo (grupal)</label>
-        <input id={`${p}-max`} name="maxSeats" type="number" min={1} max={50} className="input" defaultValue={service?.maxSeats ?? 8} />
-      </div>
+      <ServicePriceFields
+        idPrefix={p}
+        modality={service?.modality ?? "INDIVIDUAL"}
+        individualPrice={service ? (service.modality === "GROUP" ? individualFromGroup(service.price) : service.price) : undefined}
+        minSeats={service?.modality === "GROUP" ? service.minSeats : 2}
+        maxSeats={service?.modality === "GROUP" ? service.maxSeats : 8}
+        teacherPct={teacherPct}
+      />
       <div className="sm:col-span-2">
         <label className="label" htmlFor={`${p}-desc`}>Descripción</label>
         <textarea id={`${p}-desc`} name="description" rows={3} maxLength={2000} className="input" defaultValue={service?.description} placeholder="Qué vas a trabajar en la clase, metodología, materiales…" />

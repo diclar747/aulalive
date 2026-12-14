@@ -9,6 +9,7 @@ import {
 import { db } from "@/lib/db";
 import { featuredTeachers } from "@/lib/catalog";
 import { gs } from "@/lib/format";
+import { CLASS_MINUTES, GROUP_DISCOUNT_PCT, MIN_CLASS_PRICE, MIN_GROUP_SEAT_PRICE } from "@/lib/pricing";
 import { TeacherCard } from "@/components/teacher-card";
 import { abs, ldJson, ORGANIZATION_LD, SITE_URL } from "@/lib/seo";
 import { Avatar, SubjectIcon } from "@/components/ui";
@@ -49,7 +50,9 @@ const FAQ = [
   { q: "¿Cómo pago mis clases?", a: "Con tarjeta de crédito o débito, QR desde la app de tu banco o transferencia. La reserva queda confirmada recién cuando el pago se acredita." },
   { q: "¿Qué necesito para tomar una clase?", a: "Una computadora o un celular con navegador actualizado, cámara y micrófono. No hace falta instalar nada." },
   { q: "¿Puedo cancelar o reprogramar?", a: "Sí, según la política que publica cada profesor. Si cancelás con anticipación, se te devuelve lo que corresponde." },
-  { q: "¿Cuánto gana un profesor?", a: "El 80% de cada clase. AulaLive retiene el 20% por la plataforma, los pagos, el aula virtual y el soporte." },
+  { q: "¿Cuánto cuesta y cuánto dura una clase?", a: "Desde Gs. 30.000 la clase individual de 50 minutos; cada profesor fija su precio. En las clases grupales cada alumno paga el 50%. Se paga por adelantado al reservar." },
+  { q: "¿Individual o grupal?", a: "Recomendamos la individual: la atención del profe es 100% para vos y a tu ritmo. La grupal es 50% más económica, todos entran con el mismo enlace y la atención se reparte entre los alumnos." },
+  { q: "¿Cuánto gana un profesor?", a: "El 80% de cada clase. AulaLive retiene el 20% y a cambio le consigue alumnos, lo promociona, cobra por él y le da el aula virtual y el soporte." },
   { q: "¿Las clases quedan grabadas?", a: "Todavía no. Lo que sí queda es todo lo compartido en el chat: fotos, PDF y audios, en la pestaña Archivos de la clase." },
 ];
 
@@ -295,7 +298,7 @@ export default async function Home() {
                 <Avatar name="Juan Pérez" src="/avatars/juan.jpg" size={42} />
                 <div>
                   <p className="text-sm font-bold text-navy-900">Física · Juan Pérez</p>
-                  <p className="flex items-center gap-1 text-xs text-slate-500"><Clock3 className="h-3.5 w-3.5" /> Hoy, 18:00 · 60 min</p>
+                  <p className="flex items-center gap-1 text-xs text-slate-500"><Clock3 className="h-3.5 w-3.5" /> Hoy, 18:00 · 50 min</p>
                 </div>
               </div>
               <span className="btn btn-accent mt-3 w-full">Entrar al aula</span>
@@ -456,7 +459,7 @@ export default async function Home() {
               <p className="text-sm font-bold text-coral-300">Para profesores</p>
               <h3 className="mt-2 text-2xl font-extrabold tracking-tight sm:text-3xl">Enseñá online y cobrá por lo que sabés</h3>
               <ul className="mb-7 mt-5 grid grid-cols-1 gap-2.5 text-brand-100 sm:grid-cols-2">
-                {["Recibís el 80% de cada clase", "Vos definís tarifas y horarios", "Pizarra y pantalla compartida", "Retiros a tu banco en Paraguay"].map((x) => (
+                {["Recibís el 80% de cada clase", "Te conseguimos alumnos y te promocionamos", "Vos definís tarifas y horarios", "Grupales: más alumnos por hora"].map((x) => (
                   <li key={x} className="flex gap-2"><BadgeCheck className="h-5 w-5 shrink-0 text-coral-400" /> {x}</li>
                 ))}
               </ul>
@@ -471,16 +474,16 @@ export default async function Home() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <div className="max-w-2xl">
             <h2 className={`${H2} text-navy-900`}>Precios claros, sin sorpresas</h2>
-            <p className="mt-3 text-lg text-slate-600">Cada profe define su tarifa. Sin suscripción ni costo de inscripción.</p>
+            <p className="mt-3 text-lg text-slate-600">Cada profe define su tarifa, desde {gs(MIN_CLASS_PRICE)} por clase de {CLASS_MINUTES} minutos. Sin suscripción ni costo de inscripción: pagás por adelantado solo las clases que tomás.</p>
           </div>
           <div className="mt-10 grid grid-cols-1 gap-5 lg:grid-cols-3">
             <div className="card flex flex-col p-7">
               <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-50 text-brand-600"><Headphones className="h-6 w-6" /></span>
-              <p className="mt-5 font-bold text-navy-900">Clase individual</p>
-              <p className="mt-1 text-4xl font-extrabold tracking-tight text-navy-900">desde {gs(80000)}</p>
-              <p className="text-sm text-slate-500">por clase</p>
+              <p className="mt-5 flex items-center gap-2 font-bold text-navy-900">Clase individual <span className="rounded-full bg-violet-600 px-2.5 py-0.5 text-xs font-bold text-white">Recomendada</span></p>
+              <p className="mt-1 text-4xl font-extrabold tracking-tight text-navy-900">desde {gs(MIN_CLASS_PRICE)}</p>
+              <p className="text-sm text-slate-500">por clase de {CLASS_MINUTES} minutos</p>
               <ul className="mb-7 mt-6 space-y-2.5 text-slate-700">
-                {["Atención 100% personalizada", "30, 45, 60 o 90 minutos", "Pizarra, chat y archivos incluidos"].map((x) => <li key={x} className="flex gap-2"><CheckCircle2 className="h-5 w-5 shrink-0 text-brand-600" /> {x}</li>)}
+                {["Atención 100% para vos, a tu ritmo", "Avanzás más rápido", "Pizarra, chat y archivos incluidos"].map((x) => <li key={x} className="flex gap-2"><CheckCircle2 className="h-5 w-5 shrink-0 text-brand-600" /> {x}</li>)}
               </ul>
               <Link href="/profesores" className="btn btn-outline mt-auto">Buscar profesor</Link>
             </div>
@@ -491,10 +494,10 @@ export default async function Home() {
               </div>
               <div className="flex flex-1 flex-col p-7">
                 <p className="font-bold">Clase grupal</p>
-                <p className="mt-1 text-4xl font-extrabold tracking-tight">desde {gs(45000)}</p>
-                <p className="text-sm text-brand-200">por participante · cupos limitados</p>
+                <p className="mt-1 text-4xl font-extrabold tracking-tight">desde {gs(MIN_GROUP_SEAT_PRICE)}</p>
+                <p className="text-sm text-brand-200">por alumno · {GROUP_DISCOUNT_PCT}% menos que la individual</p>
                 <ul className="mb-7 mt-6 space-y-2.5 text-brand-100">
-                  {["Talleres de ingreso y conversación", "Aprendé junto a otros alumnos", "Cupo máximo garantizado"].map((x) => <li key={x} className="flex gap-2"><Users className="h-5 w-5 shrink-0 text-coral-400" /> {x}</li>)}
+                  {["Mismo enlace al aula para todos", "Aprendé junto a otros alumnos", "La atención del profe se reparte"].map((x) => <li key={x} className="flex gap-2"><Users className="h-5 w-5 shrink-0 text-coral-400" /> {x}</li>)}
                 </ul>
                 <Link href="/clases-grupales" className="btn btn-accent mt-auto">Ver clases grupales</Link>
               </div>
@@ -503,7 +506,7 @@ export default async function Home() {
               <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-coral-100 text-coral-700"><Wallet className="h-6 w-6" /></span>
               <p className="mt-5 font-bold text-navy-900">Para profesores</p>
               <p className="mt-1 text-4xl font-extrabold tracking-tight text-navy-900">80% para vos</p>
-              <p className="text-sm text-slate-500">AulaLive retiene el 20%</p>
+              <p className="text-sm text-slate-500">AulaLive retiene el 20% y te consigue alumnos</p>
               <div className="mb-7 mt-6 rounded-xl bg-surface p-4 text-sm">
                 <div className="flex justify-between"><span className="text-slate-500">Clase de</span><b className="text-navy-900">{gs(100000)}</b></div>
                 <div className="mt-2 flex justify-between"><span className="text-slate-500">Para el profesor</span><b className="text-emerald-600">{gs(80000)}</b></div>

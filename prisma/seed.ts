@@ -101,31 +101,31 @@ async function main() {
       bio: "Ingeniero civil egresado de la UNA con 9 años preparando alumnos para el ingreso a Ingeniería y Medicina. Explico paso a paso, con ejercicios reales y mucha práctica.",
       education: "Ingeniería Civil — Universidad Nacional de Asunción", levels: "Secundaria, Ingreso universitario, Universidad",
       services: [
-        { title: "Matemáticas Avanzadas", subject: "matematicas", level: "Ingreso universitario", price: 150000, dur: 60 },
-        { title: "Cálculo I y II", subject: "matematicas", level: "Universidad", price: 180000, dur: 90 },
-        { title: "Física para el ingreso", subject: "fisica", level: "Ingreso universitario", price: 150000, dur: 60 },
+        { title: "Matemáticas Avanzadas", subject: "matematicas", level: "Ingreso universitario", price: 150000, dur: 50 },
+        { title: "Cálculo I y II", subject: "matematicas", level: "Universidad", price: 180000, dur: 50 },
+        { title: "Física para el ingreso", subject: "fisica", level: "Ingreso universitario", price: 150000, dur: 50 },
       ] },
     { name: "Ana López", email: "analopez@demo.com.py", headline: "Licenciada en Matemática · Didáctica para secundaria", city: "San Lorenzo", years: 6, subject: "matematicas", featured: true,
       bio: "Me especializo en alumnos que sienten que 'no son buenos en matemáticas'. Con paciencia y método, todos pueden.", education: "Lic. en Matemática — FACEN UNA", levels: "Primaria, Secundaria",
-      services: [{ title: "Matemática para secundaria", subject: "matematicas", level: "Secundaria", price: 110000, dur: 60 }, { title: "Apoyo escolar primaria", subject: "matematicas", level: "Primaria", price: 80000, dur: 45 }] },
+      services: [{ title: "Matemática para secundaria", subject: "matematicas", level: "Secundaria", price: 110000, dur: 50 }, { title: "Apoyo escolar primaria", subject: "matematicas", level: "Primaria", price: 80000, dur: 50 }] },
     { name: "Juan Pérez", email: "juan@demo.com.py", headline: "Físico · Docente universitario", city: "Asunción", years: 12, subject: "fisica", featured: true,
       bio: "Docente de Física I y II en universidad privada. Clases claras con simulaciones y problemas tipo examen.", education: "Lic. en Física — UNA · Maestría en Educación", levels: "Secundaria, Universidad",
-      services: [{ title: "Física universitaria", subject: "fisica", level: "Universidad", price: 170000, dur: 60 }] },
+      services: [{ title: "Física universitaria", subject: "fisica", level: "Universidad", price: 170000, dur: 50 }] },
     { name: "Laura Torres", email: "laura@demo.com.py", headline: "Bioquímica · Química general y orgánica", city: "Fernando de la Mora", years: 7, subject: "quimica", featured: true,
       bio: "Bioquímica apasionada por enseñar. Química orgánica sin memorizar: entendiendo los mecanismos.", education: "Bioquímica — UNA", levels: "Secundaria, Universidad",
-      services: [{ title: "Química general", subject: "quimica", level: "Secundaria", price: 120000, dur: 60 }, { title: "Química orgánica", subject: "quimica", level: "Universidad", price: 160000, dur: 60 }] },
+      services: [{ title: "Química general", subject: "quimica", level: "Secundaria", price: 120000, dur: 50 }, { title: "Química orgánica", subject: "quimica", level: "Universidad", price: 160000, dur: 50 }] },
     { name: "Emily Duarte", email: "emily@demo.com.py", headline: "Profesora de Inglés · Certificación Cambridge C2", city: "Encarnación", years: 8, subject: "ingles", featured: true,
       bio: "Inglés conversacional y preparación para exámenes internacionales (FCE, CAE, IELTS). Clases 100% dinámicas.", education: "Traductorado Público — UNI · CPE C2", levels: "Todos los niveles",
-      services: [{ title: "Inglés conversacional", subject: "ingles", level: "Todos los niveles", price: 100000, dur: 60 }, { title: "Preparación IELTS", subject: "ingles", level: "Avanzado", price: 150000, dur: 60 }] },
+      services: [{ title: "Inglés conversacional", subject: "ingles", level: "Todos los niveles", price: 100000, dur: 50 }, { title: "Preparación IELTS", subject: "ingles", level: "Avanzado", price: 150000, dur: 50 }] },
     { name: "Rodrigo Villalba", email: "rodrigo@demo.com.py", headline: "Desarrollador Full Stack · Python y JavaScript", city: "Ciudad del Este", years: 5, subject: "programacion", featured: true,
       bio: "Desarrollador senior. Aprendé a programar construyendo proyectos reales: web, APIs y automatizaciones.", education: "Ing. Informática — UNE", levels: "Principiante, Intermedio, Avanzado",
-      services: [{ title: "Python desde cero", subject: "programacion", level: "Principiante", price: 130000, dur: 60 }, { title: "Desarrollo web con React", subject: "programacion", level: "Intermedio", price: 160000, dur: 90 }] },
+      services: [{ title: "Python desde cero", subject: "programacion", level: "Principiante", price: 130000, dur: 50 }, { title: "Desarrollo web con React", subject: "programacion", level: "Intermedio", price: 160000, dur: 50 }] },
     { name: "Gabriela Acosta", email: "gabriela@demo.com.py", headline: "Guitarra y arpa paraguaya", city: "Luque", years: 10, subject: "musica", featured: false,
       bio: "Música egresada del Conservatorio Nacional. Guitarra clásica, popular y arpa paraguaya.", education: "Conservatorio Nacional de Música", levels: "Todos los niveles",
-      services: [{ title: "Guitarra para principiantes", subject: "musica", level: "Principiante", price: 90000, dur: 45 }] },
+      services: [{ title: "Guitarra para principiantes", subject: "musica", level: "Principiante", price: 90000, dur: 50 }] },
     { name: "Pedro Benítez", email: "pedro@demo.com.py", headline: "Profesor de Biología · Ingreso a Medicina", city: "Asunción", years: 4, subject: "biologia", featured: false, pending: true,
       bio: "Médico residente, preparo alumnos para el ingreso a Medicina.", education: "Medicina — UNA", levels: "Ingreso universitario",
-      services: [{ title: "Biología para ingreso a Medicina", subject: "biologia", level: "Ingreso universitario", price: 140000, dur: 60 }] },
+      services: [{ title: "Biología para ingreso a Medicina", subject: "biologia", level: "Ingreso universitario", price: 140000, dur: 50 }] },
   ];
 
   const teachers: { id: string; userId: string; name: string; serviceIds: string[] }[] = [];
@@ -163,10 +163,10 @@ async function main() {
 
   // Servicios grupales
   const groupSvc = await db.teacherService.create({
-    data: { teacherId: carlos.id, subjectId: subjects.matematicas, title: "Taller grupal: Ingreso a Ingeniería", modality: "GROUP", priceUnit: "PER_PARTICIPANT", price: 60000, durationMin: 90, maxSeats: 8, minSeats: 3, level: "Ingreso universitario", description: "Resolución de exámenes de ingreso anteriores en grupo reducido." },
+    data: { teacherId: carlos.id, subjectId: subjects.matematicas, title: "Taller grupal: Ingreso a Ingeniería", modality: "GROUP", priceUnit: "PER_PARTICIPANT", price: 75000, durationMin: 50, maxSeats: 8, minSeats: 3, level: "Ingreso universitario", description: "Resolución de exámenes de ingreso anteriores en grupo reducido." },
   });
   const englishGroup = await db.teacherService.create({
-    data: { teacherId: teachers[4].id, subjectId: subjects.ingles, title: "Club de conversación en inglés", modality: "GROUP", priceUnit: "PER_PARTICIPANT", price: 45000, durationMin: 60, maxSeats: 6, minSeats: 2, level: "Intermedio", language: "Inglés", description: "Practicá speaking con otros alumnos sobre temas actuales." },
+    data: { teacherId: teachers[4].id, subjectId: subjects.ingles, title: "Club de conversación en inglés", modality: "GROUP", priceUnit: "PER_PARTICIPANT", price: 50000, durationMin: 50, maxSeats: 6, minSeats: 2, level: "Intermedio", language: "Inglés", description: "Practicá speaking con otros alumnos sobre temas actuales." },
   });
 
   const settings = { commissionPct: 20 };
@@ -223,19 +223,19 @@ async function main() {
     k++;
   }
   // Completada recientemente (saldo pendiente para Carlos)
-  await paidBooking({ teacher: carlos, serviceIdx: 0, students: [maria], start: at(-1, 18), durationMin: 60, price: 150000, title: "Matemáticas Avanzadas", status: "COMPLETED", released: false });
+  await paidBooking({ teacher: carlos, serviceIdx: 0, students: [maria], start: at(-1, 18), durationMin: 50, price: 150000, title: "Matemáticas Avanzadas", status: "COMPLETED", released: false });
 
   // Próximas clases confirmadas
   const nowLocalHour = new Date(Date.now() - 3 * H).getUTCHours();
   const liveStart = new Date(Math.floor(Date.now() / (30 * 60000)) * 30 * 60000); // clase "en vivo" ahora mismo
-  const live = await paidBooking({ teacher: carlos, serviceIdx: 0, students: [maria], start: liveStart, durationMin: 60, price: 150000, title: "Matemáticas Avanzadas", status: "CONFIRMED" });
-  await paidBooking({ teacher: carlos, serviceIdx: 2, students: [luis], start: at(1, 14), durationMin: 60, price: 150000, title: "Física para el ingreso", status: "CONFIRMED" });
-  await paidBooking({ teacher: teachers[4], serviceIdx: 0, students: [maria], start: at(2, 18), durationMin: 60, price: 100000, title: "Inglés conversacional", status: "CONFIRMED" });
-  await paidBooking({ teacher: teachers[3], serviceIdx: 0, students: [maria], start: at(4, 10), durationMin: 60, price: 120000, title: "Química general", status: "CONFIRMED" });
-  await paidBooking({ teacher: teachers[1], serviceIdx: 0, students: [ana], start: at(1, 9), durationMin: 60, price: 110000, title: "Matemática para secundaria", status: "CONFIRMED" });
+  const live = await paidBooking({ teacher: carlos, serviceIdx: 0, students: [maria], start: liveStart, durationMin: 50, price: 150000, title: "Matemáticas Avanzadas", status: "CONFIRMED" });
+  await paidBooking({ teacher: carlos, serviceIdx: 2, students: [luis], start: at(1, 14), durationMin: 50, price: 150000, title: "Física para el ingreso", status: "CONFIRMED" });
+  await paidBooking({ teacher: teachers[4], serviceIdx: 0, students: [maria], start: at(2, 18), durationMin: 50, price: 100000, title: "Inglés conversacional", status: "CONFIRMED" });
+  await paidBooking({ teacher: teachers[3], serviceIdx: 0, students: [maria], start: at(4, 10), durationMin: 50, price: 120000, title: "Química general", status: "CONFIRMED" });
+  await paidBooking({ teacher: teachers[1], serviceIdx: 0, students: [ana], start: at(1, 9), durationMin: 50, price: 110000, title: "Matemática para secundaria", status: "CONFIRMED" });
   // Clases grupales abiertas
-  await paidBooking({ teacher: carlos, serviceId: groupSvc.id, students: [luis, sofia, mateo], start: at(3, 19), durationMin: 90, price: 60000, title: groupSvc.title, status: "CONFIRMED", group: true, maxSeats: 8 });
-  await paidBooking({ teacher: teachers[4], serviceId: englishGroup.id, students: [ana], start: at(5, 17), durationMin: 60, price: 45000, title: englishGroup.title, status: "CONFIRMED", group: true, maxSeats: 6 });
+  await paidBooking({ teacher: carlos, serviceId: groupSvc.id, students: [luis, sofia, mateo], start: at(3, 19), durationMin: 50, price: 75000, title: groupSvc.title, status: "CONFIRMED", group: true, maxSeats: 8 });
+  await paidBooking({ teacher: teachers[4], serviceId: englishGroup.id, students: [ana], start: at(5, 17), durationMin: 50, price: 50000, title: englishGroup.title, status: "CONFIRMED", group: true, maxSeats: 6 });
 
   // Reseñas
   const comments = ["Excelente profe, explica muy claro.", "Muy paciente y puntual. ¡Recomendado!", "Gracias a sus clases aprobé el ingreso.", "Las clases son dinámicas y entretenidas.", "Muy buena metodología, aprendí un montón."];

@@ -30,6 +30,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     page("/registro-profesor", 0.7, "monthly"),
     page("/registro-alumno", 0.6, "monthly"),
     page("/contacto", 0.4, "yearly"),
+    page("/politicas", 0.4, "monthly"),
     page("/terminos", 0.2, "yearly"),
     page("/privacidad", 0.2, "yearly"),
     ...subjects.map((s) => page(`/materias/${s.slug}`, 0.85, "weekly")),

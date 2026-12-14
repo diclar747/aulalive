@@ -7,7 +7,8 @@ import { db } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { audit, notify } from "@/lib/audit";
 import { lockKey, postJournal, teacherBalances } from "@/lib/ledger";
-import { BookingError, cancelBooking, completeBooking, expireStaleHolds } from "@/lib/bookings";
+import { BREAK_MS, BookingError, cancelBooking, completeBooking, expireStaleHolds } from "@/lib/bookings";
+import { CLASS_MINUTES, MAX_CLASS_PRICE, MIN_CLASS_PRICE, PRICE_STEP, groupSeatPrice } from "@/lib/pricing";
 import { getSettings } from "@/lib/settings";
 import { gs, WEEKDAYS, minutesToHHMM, fmtDateTime } from "@/lib/format";
 import { zonedToUtc } from "@/lib/time";
@@ -236,22 +237,22 @@ const serviceSchema = z
     level: z.string().trim().min(2, "Indicá el nivel").max(60, "Nivel demasiado largo"),
     language: z.string().trim().min(2, "Indicá el idioma").max(60, "Idioma demasiado largo"),
     description: z.string().trim().max(2000, "Descripción: máximo 2000 caracteres"),
-    durationMin: z.coerce.number().refine((v) => [30, 45, 60, 90].includes(v), "Duración inválida"),
     modality: z.enum(["INDIVIDUAL", "GROUP"], { error: "Modalidad inválida" }),
+    // Siempre se ingresa el precio de la clase INDIVIDUAL de 50 minutos; la grupal se calcula al 50% por alumno
     price: z
-      .number({ error: "Precio inválido" })
+      .number({ error: "Ingresá el precio de tu clase individual en guaraníes" })
       .int("El precio debe ser un número entero de guaraníes")
-      .min(10000, "El precio mínimo es Gs. 10.000")
-      .max(10_000_000, "El precio máximo es Gs. 10.000.000"),
-    priceUnit: z.enum(["PER_CLASS", "PER_HOUR", "PER_PARTICIPANT"], { error: "Unidad de precio inválida" }),
+      .min(MIN_CLASS_PRICE, `El precio mínimo de una clase es ${gs(MIN_CLASS_PRICE)}`)
+      .max(MAX_CLASS_PRICE, `El precio máximo es ${gs(MAX_CLASS_PRICE)}`)
+      .refine((v) => v % PRICE_STEP === 0, `El precio debe ser múltiplo de ${gs(PRICE_STEP)} (ej.: 35.000)`),
     maxSeats: z.coerce.number().int("Cupo inválido"),
     minSeats: z.coerce.number().int("Cupo inválido"),
     requirements: z.string().trim().max(1000, "Requisitos: máximo 1000 caracteres"),
   })
   .transform((s) =>
     s.modality === "GROUP"
-      ? { ...s, priceUnit: "PER_PARTICIPANT" as const }
-      : { ...s, priceUnit: s.priceUnit === "PER_PARTICIPANT" ? ("PER_CLASS" as const) : s.priceUnit, maxSeats: 1, minSeats: 1 },
+      ? { ...s, durationMin: CLASS_MINUTES, price: groupSeatPrice(s.price), priceUnit: "PER_PARTICIPANT" as const }
+      : { ...s, durationMin: CLASS_MINUTES, priceUnit: "PER_CLASS" as const, maxSeats: 1, minSeats: 1 },
   )
   .refine((s) => s.modality === "INDIVIDUAL" || (s.maxSeats >= 2 && s.maxSeats <= 50), "En clases grupales el cupo máximo debe estar entre 2 y 50")
   .refine((s) => s.modality === "INDIVIDUAL" || (s.minSeats >= 1 && s.minSeats <= s.maxSeats), "El cupo mínimo debe ser al menos 1 y no superar el máximo");
@@ -268,16 +269,15 @@ export async function saveServiceAction(_: FormState, fd: FormData): Promise<For
     level: str(fd, "level"),
     language: str(fd, "language"),
     description: str(fd, "description"),
-    durationMin: str(fd, "durationMin"),
     modality: str(fd, "modality"),
     price: parseGs(str(fd, "price")),
-    priceUnit: str(fd, "priceUnit") || "PER_CLASS",
     maxSeats: str(fd, "maxSeats") || "1",
     minSeats: str(fd, "minSeats") || "1",
     requirements: str(fd, "requirements"),
   });
   if (!parsed.success) return { error: firstError(parsed.error) };
   const data = parsed.data;
+  const groupNote = data.modality === "GROUP" ? ` Cada alumno pagará ${gs(data.price)} (50% de tu precio individual).` : "";
 
   const subject = await db.subject.findFirst({ where: { id: data.subjectId, active: true } });
   if (!subject) return { error: "Seleccioná una materia válida." };
@@ -292,7 +292,7 @@ export async function saveServiceAction(_: FormState, fd: FormData): Promise<For
       ...(existing.price !== data.price ? { previousPrice: existing.price } : {}),
     });
     refresh(teacher.slug);
-    return { ok: "Servicio actualizado. Las reservas existentes conservan su precio original." };
+    return { ok: `Servicio actualizado.${groupNote} Las reservas existentes conservan su precio original.` };
   }
 
   const count = await db.teacherService.count({ where: { teacherId: teacher.id } });
@@ -301,9 +301,9 @@ export async function saveServiceAction(_: FormState, fd: FormData): Promise<For
   await audit(user.id, "teacher.service.create", "teacherService", created.id, { title: data.title, price: data.price, modality: data.modality });
   refresh(teacher.slug);
   return {
-    ok: teacher.status === "APPROVED"
+    ok: (teacher.status === "APPROVED"
       ? "Servicio publicado."
-      : "Servicio guardado. Se mostrará a los alumnos cuando tu perfil esté aprobado.",
+      : "Servicio guardado. Se mostrará a los alumnos cuando tu perfil esté aprobado.") + groupNote,
   };
 }
 
@@ -438,6 +438,8 @@ export async function deleteExceptionAction(_: FormState, fd: FormData): Promise
 
 const GROUP_MIN_LEAD_HOURS = 3;
 
+const GROUP_REPEAT_OPTIONS = [1, 2, 4, 8, 12] as const;
+
 export async function scheduleGroupClassAction(_: FormState, fd: FormData): Promise<FormState> {
   const { user, teacher } = await teacherContext();
   if (!teacher) return { error: "No encontramos tu perfil de profesor." };
@@ -447,55 +449,83 @@ export async function scheduleGroupClassAction(_: FormState, fd: FormData): Prom
   const date = parseDateParts(str(fd, "date"));
   const minutes = parseMinutes(str(fd, "time"));
   if (!date || minutes === null) return { error: "Ingresá fecha y hora válidas." };
+  const weeks = Number(str(fd, "weeks") || "1");
+  if (!GROUP_REPEAT_OPTIONS.includes(weeks as (typeof GROUP_REPEAT_OPTIONS)[number])) return { error: "Elegí cuántas semanas repetir la clase." };
 
   const service = await db.teacherService.findFirst({
     where: { id: serviceId.data, teacherId: teacher.id, modality: "GROUP", active: true },
   });
   if (!service) return { error: "Servicio grupal no encontrado o inactivo." };
 
-  const startAt = zonedToUtc(date.y, date.m, date.d, minutes);
-  const endAt = new Date(startAt.getTime() + service.durationMin * 60000);
-  if (startAt.getTime() < Date.now() + GROUP_MIN_LEAD_HOURS * 3600_000) {
+  // Una fecha por semana, misma hora de Asunción (zonedToUtc resuelve cada día por separado)
+  const occurrences = Array.from({ length: weeks }, (_, i) => {
+    const day = new Date(Date.UTC(date.y, date.m - 1, date.d + i * 7));
+    const startAt = zonedToUtc(day.getUTCFullYear(), day.getUTCMonth() + 1, day.getUTCDate(), minutes);
+    return { startAt, endAt: new Date(startAt.getTime() + CLASS_MINUTES * 60000) };
+  });
+  const first = occurrences[0]!.startAt;
+  if (first.getTime() < Date.now() + GROUP_MIN_LEAD_HOURS * 3600_000) {
     return { error: `Programá la clase con al menos ${GROUP_MIN_LEAD_HOURS} horas de anticipación (la inscripción cierra 2 horas antes).` };
   }
-  if (startAt.getTime() > Date.now() + 120 * 86400_000) return { error: "Podés programar clases hasta 120 días hacia adelante." };
-  const enrollmentClosesAt = new Date(startAt.getTime() - 2 * 3600_000);
+  if (occurrences.at(-1)!.startAt.getTime() > Date.now() + 120 * 86400_000) return { error: "Podés programar clases hasta 120 días hacia adelante." };
 
   try {
-    const booking = await db.$transaction(async (tx) => {
+    const { created, skipped } = await db.$transaction(async (tx) => {
       await lockKey(tx, `teacher:${teacher.id}`);
       await expireStaleHolds(tx);
-      const overlap = await tx.booking.findFirst({
-        where: { teacherId: teacher.id, status: { in: [...ACTIVE_BOOKING] }, startAt: { lt: endAt }, endAt: { gt: startAt } },
-        select: { title: true, startAt: true },
-      });
-      if (overlap) throw new BookingError(`Se superpone con “${overlap.title}” (${fmtDateTime(overlap.startAt)}).`);
-      const blocked = await tx.availabilityException.findFirst({
-        where: { teacherId: teacher.id, startAt: { lt: endAt }, endAt: { gt: startAt } },
-      });
-      if (blocked) throw new BookingError("Ese horario está dentro de un período que bloqueaste en tu agenda.");
-      const b = await tx.booking.create({
-        data: {
-          teacherId: teacher.id,
-          serviceId: service.id,
-          modality: "GROUP",
-          title: service.title,
-          startAt,
-          endAt,
-          price: service.price,
-          maxSeats: service.maxSeats,
-          minSeats: service.minSeats,
-          enrollmentClosesAt,
-          status: "CONFIRMED",
-          slotKey: `${teacher.id}|${startAt.toISOString()}`,
-          history: { create: { toStatus: "CONFIRMED", actorId: user.id, reason: "Clase grupal programada por el profesor" } },
-        },
-      });
-      await audit(user.id, "teacher.group.schedule", "booking", b.id, { serviceId: service.id, startAt: startAt.toISOString(), price: service.price }, tx);
-      return b;
+      const created: Date[] = [];
+      const skipped: string[] = [];
+      for (const { startAt, endAt } of occurrences) {
+        // Respeta los 10 minutos de receso antes y después de cualquier otra clase
+        const overlap = await tx.booking.findFirst({
+          where: {
+            teacherId: teacher.id,
+            status: { in: [...ACTIVE_BOOKING] },
+            startAt: { lt: new Date(endAt.getTime() + BREAK_MS) },
+            endAt: { gt: new Date(startAt.getTime() - BREAK_MS) },
+          },
+          select: { title: true, startAt: true },
+        });
+        if (overlap) {
+          skipped.push(`${fmtDateTime(startAt)}: se superpone con “${overlap.title}”`);
+          continue;
+        }
+        const blocked = await tx.availabilityException.findFirst({
+          where: { teacherId: teacher.id, startAt: { lt: endAt }, endAt: { gt: startAt } },
+        });
+        if (blocked) {
+          skipped.push(`${fmtDateTime(startAt)}: está dentro de un bloqueo de tu agenda`);
+          continue;
+        }
+        const b = await tx.booking.create({
+          data: {
+            teacherId: teacher.id,
+            serviceId: service.id,
+            modality: "GROUP",
+            title: service.title,
+            startAt,
+            endAt,
+            price: service.price,
+            maxSeats: service.maxSeats,
+            minSeats: service.minSeats,
+            enrollmentClosesAt: new Date(startAt.getTime() - 2 * 3600_000),
+            status: "CONFIRMED",
+            slotKey: `${teacher.id}|${startAt.toISOString()}`,
+            history: { create: { toStatus: "CONFIRMED", actorId: user.id, reason: "Clase grupal programada por el profesor" } },
+          },
+        });
+        await audit(user.id, "teacher.group.schedule", "booking", b.id, { serviceId: service.id, startAt: startAt.toISOString(), price: service.price }, tx);
+        created.push(startAt);
+      }
+      if (created.length === 0) throw new BookingError(skipped.length === 1 ? `No se pudo programar. ${skipped[0]}.` : `No se pudo programar ninguna fecha. ${skipped.join(" · ")}.`);
+      return { created, skipped };
     });
     refresh(teacher.slug);
-    return { ok: `Clase grupal programada para el ${fmtDateTime(booking.startAt)}. Inscripción abierta hasta ${fmtDateTime(enrollmentClosesAt)}.` };
+    const head =
+      created.length === 1
+        ? `Clase grupal programada para el ${fmtDateTime(created[0]!)}. La inscripción cierra 2 horas antes.`
+        : `${created.length} clases grupales programadas (una por semana, desde el ${fmtDateTime(created[0]!)}). La inscripción de cada una cierra 2 horas antes.`;
+    return skipped.length ? { ok: `${head} Se omitieron ${skipped.length}: ${skipped.join(" · ")}.` } : { ok: head };
   } catch (e) {
     if (e instanceof BookingError) return { error: e.message };
     if ((e as { code?: string }).code === "P2002") return { error: "Ya tenés una clase que empieza en ese mismo horario." };

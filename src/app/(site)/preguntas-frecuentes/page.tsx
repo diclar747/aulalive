@@ -11,6 +11,10 @@ export const metadata: Metadata = {
 };
 
 const FAQ = [
+  ["¿Cuánto dura una clase?", "50 minutos. Entre una clase y la siguiente el profesor tiene 10 minutos de receso, por eso los turnos empiezan cada hora."],
+  ["¿Cuánto cuesta una clase?", "Cada profesor fija su precio, desde Gs. 30.000 por clase individual. En las clases grupales cada alumno paga el 50% del precio individual."],
+  ["¿Me conviene una clase individual o grupal?", "La individual es la que recomendamos: la atención del profesor es 100% para vos y se adapta a tu ritmo. La grupal es 50% más económica y todos entran con el mismo enlace, pero la atención se reparte entre alumnos que aprenden a ritmos distintos."],
+  ["¿Tengo que pagar por adelantado?", "Sí. La clase queda reservada recién cuando el pago se aprueba. Mientras pagás, el horario queda guardado por 10 minutos."],
   ["¿Qué medios de pago aceptan?", "Tarjetas de crédito y débito, y pagos QR desde la app de tu banco o billetera. AulaLive nunca almacena los datos de tu tarjeta."],
   ["¿Cuándo se confirma mi reserva?", "Cuando la pasarela de pagos nos notifica que el pago fue aprobado. Mientras tanto, el horario queda retenido por 10 minutos."],
   ["¿Puedo cancelar una clase?", "Sí, con al menos 24 horas de anticipación desde tu panel. Se registra el reembolso correspondiente."],

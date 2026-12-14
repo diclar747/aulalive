@@ -73,10 +73,13 @@ export default async function CheckoutPage(props: PageProps<"/checkout/[orderId]
             <p className="flex items-center gap-2 text-slate-600"><Clock className="h-4 w-4 text-brand-600" /> {Math.round((b.endAt.getTime() - b.startAt.getTime()) / 60000)} min · {b.modality === "GROUP" ? "Clase grupal" : "Clase individual"}</p>
           </div>
           <div className="mt-5 border-t border-slate-100 pt-4 text-sm">
-            <div className="flex justify-between"><span className="text-slate-500">Precio {b.modality === "GROUP" ? "por participante" : "por clase"}</span><span>{gs(order.amount)}</span></div>
+            <div className="flex justify-between"><span className="text-slate-500">Precio {b.modality === "GROUP" ? "por alumno" : "por clase"}</span><span>{gs(order.amount)}</span></div>
             <div className="mt-2 flex justify-between text-base font-bold text-navy-900"><span>Total</span><span>{gs(order.amount)}</span></div>
           </div>
-          <p className="mt-4 flex items-start gap-2 text-xs text-slate-500"><ShieldCheck className="h-4 w-4 shrink-0 text-emerald-600" /> Cancelación gratuita hasta 24 h antes de la clase. Ref.: {order.providerRef.slice(0, 15)}…</p>
+          <p className="mt-4 flex items-start gap-2 text-xs text-slate-500"><ShieldCheck className="h-4 w-4 shrink-0 text-emerald-600" /> {b.modality === "GROUP" ? "Pago por adelantado. Para cancelar un cupo grupal, escribinos a soporte." : "Pago por adelantado. Cancelación gratuita hasta 24 h antes de la clase."} Ref.: {order.providerRef.slice(0, 15)}…</p>
+          <p className="mt-2 text-xs text-slate-500">
+            Al pagar aceptás las <Link href="/politicas" className="font-semibold text-brand-700 hover:underline">políticas del servicio</Link>: sé puntual, la clase dura lo programado.
+          </p>
         </aside>
       </div>
     </div>

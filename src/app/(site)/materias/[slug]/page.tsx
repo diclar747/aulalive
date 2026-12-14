@@ -46,7 +46,7 @@ export default async function SubjectLandingPage(props: PageProps<"/materias/[sl
       take: 6,
     }),
     db.teacherService.aggregate({
-      where: { subjectId: s.id, active: true, teacher: { status: "APPROVED", user: { status: "ACTIVE", role: "TEACHER" } } },
+      where: { subjectId: s.id, active: true, modality: "INDIVIDUAL", teacher: { status: "APPROVED", user: { status: "ACTIVE", role: "TEACHER" } } },
       _min: { price: true }, _max: { price: true }, _count: true,
     }),
     db.subject.findMany({ where: { active: true, NOT: { id: s.id } }, orderBy: { sortOrder: "asc" }, select: { slug: true, name: true, category: true } }),
@@ -56,7 +56,7 @@ export default async function SubjectLandingPage(props: PageProps<"/materias/[sl
 
   const faqs: [string, string][] = [
     [`¿Cómo son las clases de ${lower} online?`, `Son clases en vivo por videollamada dentro de AulaLive, con pizarra, chat y pantalla compartida. Te conectás desde el celular o la computadora, sin instalar nada, desde cualquier ciudad del Paraguay.`],
-    [`¿Cuánto cuesta una clase de ${lower}?`, prices._min.price ? `Los precios los fija cada profesor. Hoy hay clases de ${lower} desde ${gs(prices._min.price)}${prices._max.price && prices._max.price !== prices._min.price ? ` hasta ${gs(prices._max.price)}` : ""} por clase. Las clases grupales salen más baratas por alumno.` : `Cada profesor fija su precio en guaraníes. Las clases grupales salen más baratas por alumno.`],
+    [`¿Cuánto cuesta una clase de ${lower}?`, prices._min.price ? `Los precios los fija cada profesor. Hoy hay clases de ${lower} desde ${gs(prices._min.price)}${prices._max.price && prices._max.price !== prices._min.price ? ` hasta ${gs(prices._max.price)}` : ""} por clase individual de 50 minutos. En las clases grupales cada alumno paga el 50% del precio individual.` : `Cada profesor fija su precio en guaraníes, desde Gs. 30.000 por clase individual de 50 minutos. En las clases grupales cada alumno paga el 50%.`],
     [`¿Cómo pago la clase?`, `Pagás en guaraníes con QR desde la app de tu banco o billetera, o con tarjeta de crédito o débito. La reserva se confirma cuando el pago se aprueba y te avisamos con una notificación.`],
     [`¿Los profesores de ${lower} están verificados?`, `Sí. Cada profesor envía su perfil, formación y experiencia, y el equipo de AulaLive lo revisa antes de publicarlo. Además podés leer las reseñas de otros alumnos.`],
     [`¿Me avisan antes de la clase?`, `Sí, recibís una notificación 10 minutos antes de empezar y otra cuando el profesor entra al aula.`],
@@ -124,7 +124,7 @@ export default async function SubjectLandingPage(props: PageProps<"/materias/[sl
           </p>
           <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-white/85">
             <span className="flex items-center gap-1.5"><Users className="h-4 w-4 text-coral-400" /> {teachers.length} {teachers.length === 1 ? "profesor disponible" : "profesores disponibles"}</span>
-            {prices._min.price && <span className="flex items-center gap-1.5"><CreditCard className="h-4 w-4 text-coral-400" /> Desde {gs(prices._min.price)} por clase</span>}
+            {prices._min.price && <span className="flex items-center gap-1.5"><CreditCard className="h-4 w-4 text-coral-400" /> Desde {gs(prices._min.price)} por clase · grupales 50% menos</span>}
             <span className="flex items-center gap-1.5"><MonitorPlay className="h-4 w-4 text-coral-400" /> 100% online y en vivo</span>
           </div>
           <div className="mt-7 flex flex-wrap gap-3">

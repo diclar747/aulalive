@@ -2,6 +2,7 @@ import "server-only";
 import type { Prisma } from "@prisma/client";
 import { db } from "./db";
 import { getAvailableSlots } from "./bookings";
+import { CLASS_MINUTES } from "./pricing";
 import type { TeacherCardData } from "@/components/teacher-card";
 
 const include = {
@@ -18,7 +19,7 @@ export async function toCard(t: Row, withSlots = false): Promise<TeacherCardData
   const minPrice = individual.length ? Math.min(...individual.map((s) => s.price)) : null;
   let nextSlots: string[] | undefined;
   if (withSlots && individual[0]) {
-    nextSlots = (await getAvailableSlots(t.id, individual[0].durationMin, 7)).slice(0, 3).map((s) => s.startAt);
+    nextSlots = (await getAvailableSlots(t.id, CLASS_MINUTES, 7)).slice(0, 3).map((s) => s.startAt);
   }
   return {
     slug: t.slug,

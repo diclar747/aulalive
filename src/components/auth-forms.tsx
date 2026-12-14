@@ -102,7 +102,7 @@ export function RegisterForm({ role, subjects = [] }: { role: "STUDENT" | "TEACH
       </div>
       <label className="flex items-start gap-2 text-xs text-slate-600">
         <input type="checkbox" name="terms" className="mt-0.5 accent-brand-600" />
-        <span>Acepto los <Link href="/terminos" className="font-semibold text-brand-600">términos y condiciones</Link> y la <Link href="/privacidad" className="font-semibold text-brand-600">política de privacidad</Link>.</span>
+        <span>Acepto los <Link href="/terminos" className="font-semibold text-brand-600">términos y condiciones</Link>, las <Link href="/politicas" className="font-semibold text-brand-600">políticas del servicio</Link> y la <Link href="/privacidad" className="font-semibold text-brand-600">política de privacidad</Link>.</span>
       </label>
       <SubmitButton className="btn btn-primary w-full py-3" pendingText="Creando cuenta…">
         {role === "TEACHER" ? "Crear cuenta de profesor" : "Crear cuenta"}

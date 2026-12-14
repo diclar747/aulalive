@@ -1,7 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { CalendarDays, Clock, ShieldCheck } from "lucide-react";
+import Link from "next/link";
+import { CalendarDays, Clock, ShieldCheck, UserRound } from "lucide-react";
 import { ActionForm, SubmitButton } from "./form";
 import { reserveIndividual } from "@/app/actions/booking";
 
@@ -57,6 +58,7 @@ export function BookingWidget({ services, back }: { services: Service[]; back: s
               <p className="text-sm font-bold text-brand-700">{gs(s.price)}</p>
             </div>
             <p className="mt-0.5 flex items-center gap-1 text-xs text-slate-500"><Clock className="h-3 w-3" /> {s.durationMin} min · {s.level} · por clase</p>
+            <p className="mt-0.5 flex items-center gap-1 text-xs text-violet-700"><UserRound className="h-3 w-3" /> Individual: atención 100% para vos</p>
           </button>
         ))}
       </div>
@@ -95,6 +97,7 @@ export function BookingWidget({ services, back }: { services: Service[]; back: s
         <div className="mt-5 rounded-xl bg-slate-50 p-3 text-sm">
           <div className="flex justify-between"><span className="text-slate-500">Clase</span><b className="text-right">{service.title}</b></div>
           <div className="mt-1 flex justify-between"><span className="text-slate-500">Fecha</span><b className="capitalize">{dayLabel(slot).wd} {dayLabel(slot).day} {dayLabel(slot).month} · {time(slot)}</b></div>
+          <div className="mt-1 flex justify-between"><span className="text-slate-500">Duración</span><b>{service.durationMin} minutos</b></div>
           <div className="mt-1 flex justify-between"><span className="text-slate-500">Total</span><b className="text-brand-700">{gs(service.price)}</b></div>
         </div>
       )}
@@ -105,7 +108,10 @@ export function BookingWidget({ services, back }: { services: Service[]; back: s
           <button type="button" disabled className="btn btn-primary w-full py-3">Elegí un horario</button>
         )}
       </div>
-      <p className="mt-3 flex items-center justify-center gap-1.5 text-xs text-slate-500"><ShieldCheck className="h-3.5 w-3.5 text-emerald-600" /> Pago seguro con QR o tarjeta. El horario se reserva por 10 minutos.</p>
+      <p className="mt-3 flex items-center justify-center gap-1.5 text-xs text-slate-500"><ShieldCheck className="h-3.5 w-3.5 text-emerald-600" /> Pago por adelantado con QR o tarjeta. El horario se reserva por 10 minutos.</p>
+      <p className="mt-1 text-center text-xs text-slate-400">
+        Al reservar aceptás las <Link href="/politicas" className="font-semibold text-brand-700 hover:underline">políticas del servicio</Link>.
+      </p>
     </ActionForm>
   );
 }

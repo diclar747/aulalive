@@ -7,13 +7,15 @@ import { localDay, zonedToUtc } from "./time";
 import { lockKey, postJournal, splitAmount } from "./ledger";
 import { audit, notify } from "./audit";
 import { fmtDateTime } from "./format";
+import { BREAK_MINUTES, CLASS_MINUTES, SLOT_MINUTES } from "./pricing";
 
 type Tx = Prisma.TransactionClient;
 
 export class BookingError extends Error {}
 
 const ACTIVE: BookingStatus[] = ["PENDING_PAYMENT", "CONFIRMED", "IN_PROGRESS"];
-const SLOT_STEP_MIN = 30;
+/** Receso obligatorio entre una clase y la siguiente, en milisegundos. */
+export const BREAK_MS = BREAK_MINUTES * 60_000;
 
 function slotKey(teacherId: string, startAt: Date) {
   return `${teacherId}|${startAt.toISOString()}`;
@@ -66,7 +68,7 @@ export type Slot = { startAt: string; endAt: string };
  * Solo lectura: una retención vencida (aún no marcada EXPIRED) se considera libre; el vencimiento
  * real se aplica bajo bloqueo al crear la siguiente retención.
  */
-export async function getAvailableSlots(teacherId: string, durationMin: number, days = 14): Promise<Slot[]> {
+export async function getAvailableSlots(teacherId: string, durationMin: number = CLASS_MINUTES, days = 14): Promise<Slot[]> {
   const teacher = await db.teacherProfile.findUnique({
     where: { id: teacherId },
     include: { availability: true, user: { select: { role: true, status: true } } },
@@ -93,11 +95,13 @@ export async function getAvailableSlots(teacherId: string, durationMin: number, 
   for (let i = 0; i < days; i++) {
     const day = localDay(now, i);
     for (const rule of teacher.availability.filter((r) => r.weekday === day.weekday)) {
-      for (let m = rule.startMinute; m + durationMin <= rule.endMinute; m += SLOT_STEP_MIN) {
+      // Turnos de 60 min: 50 de clase + 10 de receso para el profesor
+      for (let m = rule.startMinute; m + durationMin <= rule.endMinute; m += SLOT_MINUTES) {
         const s = zonedToUtc(day.year, day.month, day.day, m);
         const e = new Date(s.getTime() + durationMin * 60000);
         if (s.getTime() < minStart) continue;
-        if (blocks.some((b) => b.startAt < e && b.endAt > s)) continue;
+        // Se respeta el receso de 10 minutos antes y después de cualquier otra clase o bloqueo
+        if (blocks.some((b) => b.startAt.getTime() < e.getTime() + BREAK_MS && b.endAt.getTime() + BREAK_MS > s.getTime())) continue;
         slots.push({ startAt: s.toISOString(), endAt: e.toISOString() });
       }
     }
@@ -125,19 +129,26 @@ export async function holdIndividualBooking(studentId: string, serviceId: string
   }
   if (service.teacher.userId === studentId) throw new BookingError("No podés reservar tu propia clase");
 
-  const slots = await getAvailableSlots(service.teacherId, service.durationMin);
+  // Todas las clases duran 50 minutos, sin importar lo que tenga guardado un servicio antiguo
+  const slots = await getAvailableSlots(service.teacherId, CLASS_MINUTES);
   if (!slots.some((s) => s.startAt === startAt.toISOString())) throw new BookingError("Ese horario ya no está disponible");
 
-  const endAt = new Date(startAt.getTime() + service.durationMin * 60000);
+  const endAt = new Date(startAt.getTime() + CLASS_MINUTES * 60000);
   const holdExpiresAt = new Date(Date.now() + settings.holdMinutes * 60000);
-  const price = service.priceUnit === "PER_HOUR" ? Math.round((service.price * service.durationMin) / 60) : service.price;
+  // El precio es por clase de 50 minutos
+  const price = service.price;
 
   try {
     return await db.$transaction(async (tx) => {
       await lockKey(tx, `teacher:${service.teacherId}`);
       await expireStaleHolds(tx);
       const overlap = await tx.booking.count({
-        where: { teacherId: service.teacherId, status: { in: ACTIVE }, startAt: { lt: endAt }, endAt: { gt: startAt } },
+        where: {
+          teacherId: service.teacherId,
+          status: { in: ACTIVE },
+          startAt: { lt: new Date(endAt.getTime() + BREAK_MS) },
+          endAt: { gt: new Date(startAt.getTime() - BREAK_MS) },
+        },
       });
       if (overlap > 0) throw new BookingError("Ese horario acaba de ser reservado");
       const booking = await tx.booking.create({

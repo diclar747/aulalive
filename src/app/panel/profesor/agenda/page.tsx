@@ -5,12 +5,18 @@ import { db } from "@/lib/db";
 import { WEEKDAYS, fmtDate, fmtDateTime, fmtTime, gs, minutesToHHMM } from "@/lib/format";
 import { localDay } from "@/lib/time";
 import { ActionForm, SubmitButton } from "@/components/form";
+import { BREAK_MINUTES, CLASS_MINUTES, SLOT_MINUTES } from "@/lib/pricing";
 import { Badge, EmptyState, PageHeader } from "@/components/ui";
 import {
   addAvailabilityAction, addExceptionAction, deleteAvailabilityAction, deleteExceptionAction, scheduleGroupClassAction,
 } from "@/app/actions/teacher";
 
 const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0];
+
+/** Turnos de 50 min (cada 60) que entran en un rango de disponibilidad. */
+function turns(startMinute: number, endMinute: number) {
+  return endMinute - startMinute < CLASS_MINUTES ? 0 : Math.floor((endMinute - startMinute - CLASS_MINUTES) / SLOT_MINUTES) + 1;
+}
 
 function isoDay(d: { year: number; month: number; day: number }) {
   return `${d.year}-${String(d.month).padStart(2, "0")}-${String(d.day).padStart(2, "0")}`;
@@ -37,14 +43,14 @@ export default async function TeacherAgendaPage() {
   const today = isoDay(localDay(now, 0));
   const tomorrow = isoDay(localDay(now, 1));
   const approved = teacher.status === "APPROVED";
-  const weeklyMinutes = rules.reduce((a, r) => a + (r.endMinute - r.startMinute), 0);
+  const weeklyTurns = rules.reduce((a, r) => a + turns(r.startMinute, r.endMinute), 0);
 
   return (
     <div className="space-y-6">
       <PageHeader
         title="Mi agenda"
         subtitle="Horarios en hora de Asunción. Los alumnos solo pueden reservar dentro de tu disponibilidad."
-        actions={<Badge tone="violet"><Clock className="h-3 w-3" /> {Math.round((weeklyMinutes / 60) * 10) / 10} h semanales disponibles</Badge>}
+        actions={<Badge tone="violet"><Clock className="h-3 w-3" /> {weeklyTurns} turno{weeklyTurns === 1 ? "" : "s"} de {CLASS_MINUTES} min por semana</Badge>}
       />
 
       {!approved && (
@@ -63,6 +69,14 @@ export default async function TeacherAgendaPage() {
           <h2 className="flex items-center gap-2 text-lg font-bold text-navy-900"><CalendarClock className="h-5 w-5 text-brand-600" /> Disponibilidad semanal</h2>
           <p className="text-xs text-slate-500">Anticipación mínima para reservar: {teacher.minNoticeHours} h (editable en “Mi perfil”)</p>
         </div>
+        <div className="mb-4 flex items-start gap-2 rounded-xl bg-brand-50/60 p-3 text-xs text-brand-900">
+          <Info className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />
+          <p>
+            Cada clase dura <b>{CLASS_MINUTES} minutos</b> y los turnos empiezan cada hora desde el inicio del rango (ej.: de 08:00 a 12:00 → 08:00, 09:00, 10:00 y
+            11:00). Los {BREAK_MINUTES} minutos restantes son tu receso. Cuando un alumno reserva una clase individual, ese turno ya no se ofrece a nadie más; en una
+            clase grupal, en cambio, se inscriben varios alumnos en el mismo horario.
+          </p>
+        </div>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {WEEK_ORDER.map((wd) => {
             const dayRules = rules.filter((r) => r.weekday === wd);
@@ -75,7 +89,10 @@ export default async function TeacherAgendaPage() {
                 <ul className="mb-3 space-y-2">
                   {dayRules.map((r) => (
                     <li key={r.id} className="flex items-center justify-between rounded-xl bg-white px-3 py-2 text-sm shadow-sm">
-                      <span className="font-medium text-slate-700">{minutesToHHMM(r.startMinute)} – {r.endMinute >= 1440 ? "24:00" : minutesToHHMM(r.endMinute)}</span>
+                      <span className="font-medium text-slate-700">
+                        {minutesToHHMM(r.startMinute)} – {r.endMinute >= 1440 ? "24:00" : minutesToHHMM(r.endMinute)}
+                        <span className="ml-1.5 text-xs font-normal text-slate-400">{turns(r.startMinute, r.endMinute)} turno{turns(r.startMinute, r.endMinute) === 1 ? "" : "s"}</span>
+                      </span>
                       <ActionForm action={deleteAvailabilityAction}>
                         <input type="hidden" name="id" value={r.id} />
                         <SubmitButton className="rounded-lg p-1 text-slate-400 hover:bg-rose-50 hover:text-rose-600" pendingText="…">
@@ -166,7 +183,10 @@ export default async function TeacherAgendaPage() {
         {/* Programar clase grupal */}
         <section className="card p-5 sm:p-6">
           <h2 className="mb-1 flex items-center gap-2 text-lg font-bold text-navy-900"><CalendarPlus className="h-5 w-5 text-brand-600" /> Programar clase grupal</h2>
-          <p className="mb-4 text-sm text-slate-500">Publicá una fecha para uno de tus servicios grupales. La inscripción cierra 2 horas antes del inicio.</p>
+          <p className="mb-4 text-sm text-slate-500">
+            Publicá un horario grupal (por ejemplo, una vez por semana) y en el resto de tu agenda seguí dando clases individuales. Todos los inscriptos entran con el
+            mismo enlace al aula. Dura {CLASS_MINUTES} minutos y la inscripción cierra 2 horas antes.
+          </p>
           {!approved ? (
             <p className="text-sm text-slate-500">Disponible cuando tu perfil esté aprobado.</p>
           ) : groupServices.length === 0 ? (
@@ -182,7 +202,7 @@ export default async function TeacherAgendaPage() {
                 <select id="g-service" name="serviceId" required className="input" defaultValue={groupServices[0]?.id}>
                   {groupServices.map((s) => (
                     <option key={s.id} value={s.id}>
-                      {s.title} · {s.durationMin} min · {gs(s.price)}/participante · {s.minSeats}–{s.maxSeats} cupos
+                      {s.title} · {gs(s.price)} por alumno · {s.minSeats}–{s.maxSeats} alumnos
                     </option>
                   ))}
                 </select>
@@ -194,6 +214,16 @@ export default async function TeacherAgendaPage() {
               <div>
                 <label className="label" htmlFor="g-time">Hora de inicio</label>
                 <input id="g-time" type="time" name="time" step={900} defaultValue="19:00" required className="input" />
+              </div>
+              <div className="sm:col-span-2">
+                <label className="label" htmlFor="g-weeks">Repetir</label>
+                <select id="g-weeks" name="weeks" className="input" defaultValue="1">
+                  <option value="1">Solo esta fecha</option>
+                  <option value="2">Cada semana, 2 semanas</option>
+                  <option value="4">Cada semana, 4 semanas (1 mes)</option>
+                  <option value="8">Cada semana, 8 semanas (2 meses)</option>
+                  <option value="12">Cada semana, 12 semanas (3 meses)</option>
+                </select>
               </div>
               <div className="sm:col-span-2">
                 <SubmitButton pendingText="Programando…"><CalendarPlus className="h-4 w-4" /> Programar clase</SubmitButton>

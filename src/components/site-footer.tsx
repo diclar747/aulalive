@@ -38,6 +38,7 @@ export async function SiteFooter() {
           <ul className="mt-3 space-y-2 text-sm text-brand-200">
             <li><Link href="/como-funciona" className="hover:text-white">Cómo funciona</Link></li>
             <li><Link href="/preguntas-frecuentes" className="hover:text-white">Preguntas frecuentes</Link></li>
+            <li><Link href="/politicas" className="hover:text-white">Políticas del servicio</Link></li>
             <li><Link href="/terminos" className="hover:text-white">Términos y condiciones</Link></li>
             <li><Link href="/privacidad" className="hover:text-white">Política de privacidad</Link></li>
             <li><Link href="/contacto" className="hover:text-white">Contacto</Link></li>

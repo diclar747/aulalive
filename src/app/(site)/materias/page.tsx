@@ -20,7 +20,7 @@ export default async function SubjectsPage() {
   const subjects = await db.subject.findMany({
     where: { active: true },
     orderBy: { sortOrder: "asc" },
-    include: { services: { where: { active: true, teacher: { status: "APPROVED" } }, select: { price: true, teacherId: true } } },
+    include: { services: { where: { active: true, teacher: { status: "APPROVED" } }, select: { price: true, teacherId: true, modality: true } } },
   });
   return (
     <div className="bg-surface">
@@ -44,7 +44,8 @@ export default async function SubjectsPage() {
       <div className="mx-auto grid grid-cols-1 max-w-7xl gap-5 px-4 py-10 sm:grid-cols-2 sm:px-6 lg:grid-cols-4">
         {subjects.map((s) => {
           const teachers = new Set(s.services.map((x) => x.teacherId)).size;
-          const min = s.services.length ? Math.min(...s.services.map((x) => x.price)) : null;
+          const individual = s.services.filter((x) => x.modality === "INDIVIDUAL");
+          const min = individual.length ? Math.min(...individual.map((x) => x.price)) : null;
           return (
             <Link key={s.id} href={`/materias/${s.slug}`} className="group flex flex-col overflow-hidden rounded-3xl bg-white ring-1 ring-slate-200/70 transition hover:-translate-y-1 hover:shadow-2xl hover:shadow-navy-900/15">
               <div className="relative aspect-[16/10] overflow-hidden">

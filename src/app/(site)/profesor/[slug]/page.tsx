@@ -8,7 +8,10 @@ import { getAvailableSlots } from "@/lib/bookings";
 import { fmtDate, fmtDateTime, gs } from "@/lib/format";
 import { Avatar, Stars, SubjectIcon } from "@/components/ui";
 import { BookingWidget } from "@/components/booking-widget";
-import { toggleFavorite } from "@/app/actions/booking";
+import { joinGroupClass, toggleFavorite } from "@/app/actions/booking";
+import { ActionForm, SubmitButton } from "@/components/form";
+import { ModalityCompare } from "@/components/modality-compare";
+import { CLASS_MINUTES, GROUP_DISCOUNT_PCT } from "@/lib/pricing";
 import { cache } from "react";
 import { abs, ldJson, ORGANIZATION_LD, OG_BASE, joinEs } from "@/lib/seo";
 
@@ -64,13 +67,14 @@ export default async function TeacherProfilePage(props: PageProps<"/profesor/[sl
   const individual = t.services.filter((s) => s.modality === "INDIVIDUAL");
   const withSlots = await Promise.all(
     individual.map(async (s) => ({
-      id: s.id, title: s.title, durationMin: s.durationMin, price: s.price, level: s.level,
-      slots: (await getAvailableSlots(t.id, s.durationMin, 14)).map((x) => x.startAt),
+      id: s.id, title: s.title, durationMin: CLASS_MINUTES, price: s.price, level: s.level,
+      slots: (await getAvailableSlots(t.id, CLASS_MINUTES, 14)).map((x) => x.startAt),
     })),
   );
+  const now = new Date();
   const groups = await db.booking.findMany({
-    where: { teacherId: t.id, modality: "GROUP", status: "CONFIRMED", startAt: { gt: new Date() } },
-    include: { attendees: { where: { status: "PAID" } } },
+    where: { teacherId: t.id, modality: "GROUP", status: "CONFIRMED", startAt: { gt: now } },
+    include: { attendees: { where: { OR: [{ status: "PAID" }, { status: "PENDING_PAYMENT", holdExpiresAt: { gt: now } }] } } },
     orderBy: { startAt: "asc" },
     take: 4,
   });
@@ -193,12 +197,12 @@ export default async function TeacherProfilePage(props: PageProps<"/profesor/[sl
                   <div>
                     <p className="font-semibold text-navy-900">{s.title}</p>
                     <p className="text-xs text-slate-500">
-                      {s.subject.name} · {s.level} · {s.durationMin} min · {s.modality === "GROUP" ? `Grupal (máx. ${s.maxSeats})` : "Individual"} · {s.language}
+                      {s.subject.name} · {s.level} · {CLASS_MINUTES} min · {s.modality === "GROUP" ? `Grupal (máx. ${s.maxSeats} alumnos, ${GROUP_DISCOUNT_PCT}% más barata)` : "Individual"} · {s.language}
                     </p>
                     {s.description && <p className="mt-1 max-w-xl text-sm text-slate-600">{s.description}</p>}
                   </div>
                   <p className="text-lg font-bold text-brand-700">
-                    {gs(s.price)}<span className="text-xs font-medium text-slate-400"> {s.priceUnit === "PER_PARTICIPANT" ? "/participante" : s.priceUnit === "PER_HOUR" ? "/hora" : "/clase"}</span>
+                    {gs(s.price)}<span className="text-xs font-medium text-slate-400"> {s.modality === "GROUP" ? "/alumno" : "/clase"}</span>
                   </p>
                 </div>
               ))}
@@ -208,14 +212,29 @@ export default async function TeacherProfilePage(props: PageProps<"/profesor/[sl
           {groups.length > 0 && (
             <section className="card p-6">
               <h2 className="text-lg font-bold text-navy-900">Próximas clases grupales</h2>
+              <p className="mt-1 text-sm text-slate-500">{GROUP_DISCOUNT_PCT}% más económicas por alumno. Todos los inscriptos entran con el mismo enlace al aula.</p>
               <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                {groups.map((g) => (
-                  <Link key={g.id} href="/clases-grupales" className="rounded-xl border border-slate-200 p-4 hover:border-brand-400">
-                    <p className="font-semibold text-navy-900">{g.title}</p>
-                    <p className="mt-1 flex items-center gap-1 text-xs text-slate-500"><Clock className="h-3 w-3" /> {fmtDateTime(g.startAt)}</p>
-                    <p className="mt-2 text-sm"><b className="text-brand-700">{gs(g.price)}</b> · {g.maxSeats - g.attendees.length} cupos libres</p>
-                  </Link>
-                ))}
+                {groups.map((g) => {
+                  const free = g.maxSeats - g.attendees.length;
+                  const closed = g.enrollmentClosesAt ? g.enrollmentClosesAt < now : false;
+                  return (
+                    <div key={g.id} className="flex flex-col rounded-xl border border-slate-200 p-4">
+                      <p className="font-semibold text-navy-900">{g.title}</p>
+                      <p className="mt-1 flex items-center gap-1 text-xs text-slate-500"><Clock className="h-3 w-3" /> {fmtDateTime(g.startAt)} · {CLASS_MINUTES} min</p>
+                      <p className="mt-2 text-sm"><b className="text-brand-700">{gs(g.price)}</b> por alumno · {Math.max(0, free)} cupo{free === 1 ? "" : "s"} libre{free === 1 ? "" : "s"}</p>
+                      {(!user || user.role === "STUDENT") && (
+                        <ActionForm action={joinGroupClass} className="mt-3">
+                          <input type="hidden" name="bookingId" value={g.id} />
+                          {free <= 0 || closed ? (
+                            <button type="button" disabled className="btn btn-outline btn-sm w-full">{closed ? "Inscripción cerrada" : "Sin cupos"}</button>
+                          ) : (
+                            <SubmitButton className="btn btn-outline btn-sm w-full" pendingText="Reservando cupo…">Inscribirme</SubmitButton>
+                          )}
+                        </ActionForm>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
             </section>
           )}
@@ -248,6 +267,10 @@ export default async function TeacherProfilePage(props: PageProps<"/profesor/[sl
               <BookingWidget services={withSlots} back={`/profesor/${slug}`} />
             )}
           </div>
+          <div className="card mt-4 p-5">
+            <h2 className="mb-3 text-sm font-bold text-navy-900">¿Individual o grupal?</h2>
+            <ModalityCompare compact />
+          </div>
         </aside>
       </div>
 
@@ -256,7 +279,10 @@ export default async function TeacherProfilePage(props: PageProps<"/profesor/[sl
         <div data-bottom-bar className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-3 border-t border-slate-200 bg-white/95 px-4 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] pt-3 backdrop-blur lg:hidden print:hidden">
           <div className="min-w-0 flex-1">
             <p className="text-xs text-slate-500">Desde</p>
-            <p className="truncate text-lg font-extrabold text-navy-900">{gs(Math.min(...t.services.map((x) => x.price)))}</p>
+            <p className="truncate text-lg font-extrabold text-navy-900">
+              {gs(Math.min(...(individual.length ? individual : t.services).map((x) => x.price)))}
+              <span className="text-xs font-medium text-slate-400"> {individual.length ? "/clase" : "/alumno"}</span>
+            </p>
           </div>
           <a href="#reservar" className="btn btn-accent px-6 py-3">Reservar clase</a>
         </div>

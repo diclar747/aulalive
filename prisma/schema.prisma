@@ -163,7 +163,7 @@ model TeacherService {
   description  String         @default("")
   level        String         @default("Todos los niveles")
   language     String         @default("Español")
-  durationMin  Int            @default(60)
+  durationMin  Int            @default(50) // todas las clases duran 50 min (+10 de receso)
   modality     Modality       @default(INDIVIDUAL)
   price        Int
   priceUnit    PriceUnit      @default(PER_CLASS)

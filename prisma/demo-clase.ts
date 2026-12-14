@@ -17,9 +17,9 @@ async function main() {
   const service = teacher.services[0];
   if (!service) throw new Error("El profesor no tiene servicios individuales activos");
 
-  // Inicio: ahora redondeado a 5 minutos; duración 60 min
+  // Inicio: ahora redondeado a 5 minutos; duración 50 min
   const startAt = new Date(Math.floor(Date.now() / 300_000) * 300_000);
-  const endAt = new Date(startAt.getTime() + 60 * 60_000);
+  const endAt = new Date(startAt.getTime() + 50 * 60_000);
 
   // Libera turnos activos del profesor que se superpongan (solo datos de prueba)
   const overlapping = await db.booking.findMany({
