@@ -31,6 +31,8 @@ model User {
   email           String     @unique
   phone           String?
   passwordHash    String
+  /// Identificador de la cuenta de Google (claim "sub"), si inició sesión con Google
+  googleSub       String?    @unique
   name            String
   avatarUrl       String?
   role            Role       @default(STUDENT)

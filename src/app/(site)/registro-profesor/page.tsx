@@ -1,7 +1,12 @@
 import type { Metadata } from "next";
 import { OG_BASE } from "@/lib/seo";
 import { AuthFrame, RegisterForm } from "@/components/auth-forms";
+import { GoogleSignIn, OrDivider } from "@/components/google-sign-in";
+import { googleEnabled } from "@/lib/google";
 import { activeSubjects } from "@/lib/teacher-subjects";
+
+// Dinámica: los botones de Google dependen de variables del servidor (GOOGLE_CLIENT_ID) leídas al pedir la página
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Trabajá como profesor o profesional online",
@@ -19,6 +24,13 @@ export default async function Page() {
       title="Enseñá o atendé consultas en AulaLive"
       subtitle="Profesores, psicólogos, abogados y asesores: creá tu cuenta, elegí tu área, cargá tus horarios y precios. Nuestro equipo revisa tu perfil y lo publica."
     >
+      {googleEnabled() && (
+        <>
+          <GoogleSignIn role="TEACHER" label="Registrarme con Google" terms />
+          <p className="mt-2 text-center text-[11px] text-slate-500">Después elegís tus áreas y completás tu perfil.</p>
+          <OrDivider text="o completá tus datos" />
+        </>
+      )}
       <RegisterForm role="TEACHER" subjects={subjects} />
     </AuthFrame>
   );

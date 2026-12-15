@@ -34,7 +34,8 @@ const STATUS_TEXT: Record<TeacherStatus, string> = {
   SUSPENDED: "Tu cuenta de profesor está suspendida. Contactá a soporte.",
 };
 
-export default async function TeacherProfilePage() {
+export default async function TeacherProfilePage(props: PageProps<"/panel/profesor/perfil">) {
+  const welcome = (await props.searchParams).bienvenida === "google";
   const user = await requireUser(["TEACHER"]);
   const [teacher, subjects] = await Promise.all([
     db.teacherProfile.findUnique({ where: { userId: user.id }, include: { bankAccount: true, subjects: { select: { id: true } } } }),
@@ -56,6 +57,14 @@ export default async function TeacherProfilePage() {
 
   return (
     <div>
+      {welcome && (
+        <div role="status" className="mb-6 rounded-2xl bg-brand-50 p-4 text-sm text-navy-900 ring-1 ring-brand-100">
+          <p className="font-bold">¡Bienvenido a AulaLive! Tu cuenta se creó con Google.</p>
+          <p className="mt-1 text-slate-600">
+            Ya cargamos tus datos de Google. Ahora elegí las áreas que vas a enseñar o consultar, completá tu perfil y envialo a revisión.
+          </p>
+        </div>
+      )}
       <PageHeader
         title="Mi perfil"
         subtitle="Tu información pública como profesor y tus datos de cobro"

@@ -8,6 +8,7 @@ import { createSession, destroySession, hashPassword, homeFor, verifyPassword } 
 import { audit, notify } from "@/lib/audit";
 import { slugify } from "@/lib/format";
 import { parseTeacherSubjects } from "@/lib/teacher-subjects";
+import { safeNext } from "@/lib/safe-next";
 import type { FormState } from "@/components/form";
 
 // ───────────── Límite de intentos (en memoria, por proceso) ─────────────
@@ -65,19 +66,6 @@ function getDummyHash() {
   return dummyHash;
 }
 
-/** Solo rutas internas: rechaza `//host`, `/\host`, esquemas y caracteres de control. */
-function safeNext(raw: string): string | null {
-  if (!raw.startsWith("/") || raw.startsWith("//") || raw.startsWith("/\\") || /[\u0000-\u001f\\]/.test(raw)) return null;
-  try {
-    const base = "http://aulalive.invalid";
-    const u = new URL(raw, base);
-    if (u.origin !== base) return null;
-    return u.pathname + u.search + u.hash;
-  } catch {
-    return null;
-  }
-}
-
 export async function loginAction(_: FormState, fd: FormData): Promise<FormState> {
   const email = String(fd.get("email") ?? "").trim().toLowerCase().slice(0, 254);
   const password = String(fd.get("password") ?? "").slice(0, 1024);
@@ -92,6 +80,7 @@ export async function loginAction(_: FormState, fd: FormData): Promise<FormState
   let ok = false;
   if (user) ok = await verifyPassword(user.passwordHash, password);
   else await verifyPassword(await getDummyHash(), password); // mismo costo que un usuario real
+  if (user && !user.passwordHash && user.googleSub) return { error: "Esta cuenta se creó con Google. Tocá “Continuar con Google” para ingresar." };
   if (!user || !ok) return { error: "Correo o contraseña incorrectos." };
   if (user.status !== "ACTIVE") return { error: "Tu cuenta está suspendida. Contactá a soporte." };
   reset(emailKey);
