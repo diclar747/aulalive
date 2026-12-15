@@ -23,8 +23,15 @@ const STATE_MINUTES = 10;
 
 export type GoogleRole = Extract<Role, "STUDENT" | "TEACHER">;
 
+/** Lee la variable sin espacios ni comillas alrededor (errores comunes al pegarla en un panel). */
+function envClean(name: "GOOGLE_CLIENT_ID" | "GOOGLE_CLIENT_SECRET") {
+  return (process.env[name] ?? "").trim().replace(/^(["'])(.*)\1$/, "$2").trim();
+}
+const clientId = () => envClean("GOOGLE_CLIENT_ID");
+const clientSecret = () => envClean("GOOGLE_CLIENT_SECRET");
+
 export function googleEnabled() {
-  return Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
+  return Boolean(clientId() && clientSecret());
 }
 
 export function googleRedirectUri() {
@@ -47,7 +54,7 @@ export async function startGoogleLogin(role: GoogleRole, next: string | null) {
   const challenge = b64url(createHash("sha256").update(st.verifier).digest());
   const url = new URL(AUTH_URL);
   url.search = new URLSearchParams({
-    client_id: process.env.GOOGLE_CLIENT_ID!,
+    client_id: clientId(),
     redirect_uri: googleRedirectUri(),
     response_type: "code",
     scope: "openid email profile",
@@ -83,8 +90,8 @@ export async function exchangeGoogleCode(code: string, st: GoogleState): Promise
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({
       code,
-      client_id: process.env.GOOGLE_CLIENT_ID!,
-      client_secret: process.env.GOOGLE_CLIENT_SECRET!,
+      client_id: clientId(),
+      client_secret: clientSecret(),
       redirect_uri: googleRedirectUri(),
       grant_type: "authorization_code",
       code_verifier: st.verifier,
@@ -92,12 +99,16 @@ export async function exchangeGoogleCode(code: string, st: GoogleState): Promise
     signal: AbortSignal.timeout(10_000),
     cache: "no-store",
   });
-  if (!res.ok) throw new Error(`Google token ${res.status}`);
+  if (!res.ok) {
+    // Google responde {error, error_description} (p. ej. "invalid_client" si el secreto no coincide); no incluye datos sensibles
+    const detail = (await res.json().catch(() => null)) as { error?: string; error_description?: string } | null;
+    throw new Error(`Google token ${res.status} ${detail?.error ?? ""} ${detail?.error_description ?? ""}`.trim());
+  }
   const { id_token } = (await res.json()) as { id_token?: string };
   if (!id_token) throw new Error("Google no devolvió id_token");
   const { payload } = await jwtVerify(id_token, JWKS, {
     issuer: ["https://accounts.google.com", "accounts.google.com"],
-    audience: process.env.GOOGLE_CLIENT_ID!,
+    audience: clientId(),
   });
   if (payload.nonce !== st.nonce) throw new Error("nonce inválido");
   if (typeof payload.sub !== "string" || typeof payload.email !== "string") throw new Error("Perfil incompleto");
